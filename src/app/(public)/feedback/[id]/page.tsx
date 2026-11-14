@@ -94,7 +94,10 @@ export default function FeedbackDetailPage({
             </Badge>
           )}
           {item.company && (
-            <Badge variant="secondary" className="text-xs gap-1.5">
+            <Badge
+              variant="secondary"
+              className="text-xs gap-1.5 whitespace-normal! h-auto! max-w-full! text-left leading-snug break-words"
+            >
               <Building className="h-3 w-3" />
               {item.company}
             </Badge>

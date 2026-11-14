@@ -192,7 +192,7 @@ export default function FeedbackPage() {
                       {item.company && (
                         <Badge
                           variant="secondary"
-                          className="gap-1.5 px-3 py-1"
+                          className="gap-1.5 px-3 py-1 whitespace-normal! h-auto! max-w-full! text-left leading-snug break-words"
                         >
                           <div className="flex h-6 w-6 items-center justify-center rounded-full bg-pink-100 dark:bg-pink-900/40">
                             <Building className="h-3.5 w-3.5 text-pink-600 dark:text-pink-400" />
