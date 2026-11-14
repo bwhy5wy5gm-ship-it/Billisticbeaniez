@@ -1110,10 +1110,10 @@ export function PlannerApp() {
                   <Input
                     type="number"
                     min={25}
-                    max={400}
+                    max={9999}
                     defaultValue={planSettings.robotSpeedPercent}
                     onBlur={(e) =>
-                      commitNumber(e.currentTarget.value, 25, 400, (v) =>
+                      commitNumber(e.currentTarget.value, 25, 9999, (v) =>
                         patchSettings({ robotSpeedPercent: v })
                       )
                     }

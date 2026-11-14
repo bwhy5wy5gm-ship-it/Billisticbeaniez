@@ -257,7 +257,7 @@ export function sanitizeSettings(raw: unknown): PlanSettings {
   if (dw !== null) out.defaultRobotWidth = dw;
   const dl = int(s.defaultRobotLength, 20, 400);
   if (dl !== null) out.defaultRobotLength = dl;
-  const sp = int(s.robotSpeedPercent, 25, 400);
+  const sp = int(s.robotSpeedPercent, 25, 9999);
   if (sp !== null) out.robotSpeedPercent = sp;
   return out;
 }
