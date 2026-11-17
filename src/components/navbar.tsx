@@ -19,6 +19,7 @@ const navLinks = [
   { href: "/updates", label: "Updates" },
   { href: "/feedback", label: "Feedback" },
   { href: "/photo-log", label: "Photos" },
+  { href: "/docs", label: "Docs" },
   { href: "/contact", label: "Contact" },
 ];
 
