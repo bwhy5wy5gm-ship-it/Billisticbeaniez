@@ -193,6 +193,103 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Awards 2026 — stays hidden until content is added in the admin dashboard */}
+      {(getContent("home.awards2026.title", "") ||
+        getContent("home.awards2026.award1.title", "") ||
+        getContent("home.awards2026.award2.title", "")) && (
+        <section className="py-20 sm:py-24 bg-muted/20 border-b">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="max-w-5xl mx-auto">
+              {getContent("home.awards2026.title", "") && (
+                <div className="text-center mb-14">
+                  <Badge variant="outline" className="mb-4 gap-1.5 text-xs">
+                    <Trophy className="h-3 w-3" />
+                    Achievements
+                  </Badge>
+                  <h2 className="text-4xl sm:text-5xl font-bold mb-3">
+                    {getContent("home.awards2026.title", "")}
+                  </h2>
+                  {getContent("home.awards2026.desc", "") && (
+                    <p className="text-foreground text-base max-w-lg mx-auto">
+                      {getContent("home.awards2026.desc", "")}
+                    </p>
+                  )}
+                </div>
+              )}
+              <div
+                className={`grid gap-6 max-w-4xl mx-auto ${
+                  getContent("home.awards2026.award1.title", "") &&
+                  getContent("home.awards2026.award2.title", "")
+                    ? "sm:grid-cols-2"
+                    : ""
+                }`}
+              >
+                {getContent("home.awards2026.award1.title", "") && (
+                  <Card className="border-2 border-emerald-200/80 dark:border-emerald-800/50 overflow-hidden">
+                    {getContent("home.awards2026.award1.image", "") ? (
+                      <div className="aspect-[16/10] bg-muted overflow-hidden">
+                        <img
+                          src={getContent("home.awards2026.award1.image", "")}
+                          alt={getContent("home.awards2026.award1.title", "")}
+                          className="h-full w-full object-contain"
+                        />
+                      </div>
+                    ) : (
+                      <div className="aspect-[16/10] bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/20 dark:to-teal-950/20 flex items-center justify-center">
+                        <Trophy className="h-12 w-12 text-emerald-400/40" />
+                      </div>
+                    )}
+                    <CardContent className="pt-6 pb-6 px-6 text-center">
+                      <Badge variant="outline" className="mb-3 text-xs bg-emerald-100/50 dark:bg-emerald-950/30 border-emerald-300/50 dark:border-emerald-700/50">
+                        2026
+                      </Badge>
+                      <h3 className="font-semibold text-lg mb-1">
+                        {getContent("home.awards2026.award1.title", "")}
+                      </h3>
+                      {getContent("home.awards2026.award1.desc", "") && (
+                        <p className="text-sm text-foreground">
+                          {getContent("home.awards2026.award1.desc", "")}
+                        </p>
+                      )}
+                    </CardContent>
+                  </Card>
+                )}
+                {getContent("home.awards2026.award2.title", "") && (
+                  <Card className="border-2 border-cyan-200/80 dark:border-cyan-800/50 overflow-hidden">
+                    {getContent("home.awards2026.award2.image", "") ? (
+                      <div className="aspect-[16/10] bg-muted overflow-hidden">
+                        <img
+                          src={getContent("home.awards2026.award2.image", "")}
+                          alt={getContent("home.awards2026.award2.title", "")}
+                          className="h-full w-full object-contain"
+                        />
+                      </div>
+                    ) : (
+                      <div className="aspect-[16/10] bg-gradient-to-br from-cyan-50 to-blue-50 dark:from-cyan-950/20 dark:to-blue-950/20 flex items-center justify-center">
+                        <Trophy className="h-12 w-12 text-cyan-400/40" />
+                      </div>
+                    )}
+                    <CardContent className="pt-6 pb-6 px-6 text-center">
+                      <Badge variant="outline" className="mb-3 text-xs bg-cyan-100/50 dark:bg-cyan-950/30 border-cyan-300/50 dark:border-cyan-700/50">
+                        2026
+                      </Badge>
+                      <h3 className="font-semibold text-lg mb-1">
+                        {getContent("home.awards2026.award2.title", "")}
+                      </h3>
+                      {getContent("home.awards2026.award2.desc", "") && (
+                        <p className="text-sm text-foreground">
+                          {getContent("home.awards2026.award2.desc", "")}
+                        </p>
+                      )}
+                    </CardContent>
+                  </Card>
+                )}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* Awards */}
       <section className="py-20 sm:py-24 bg-muted/20 border-b">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">

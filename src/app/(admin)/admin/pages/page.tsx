@@ -40,6 +40,14 @@ const PAGES: { id: string; label: string; route: string; fields: Field[] }[] = [
       { key: "home.awards.nationals.title", label: "Nationals Award Title" },
       { key: "home.awards.nationals.desc", label: "Nationals Award Competition" },
       { key: "home.awards.nationals.image", label: "Nationals Award Image", type: "image" },
+      { key: "home.awards2026.title", label: "2026 Awards Title" },
+      { key: "home.awards2026.desc", label: "2026 Awards Description", multiline: true },
+      { key: "home.awards2026.award1.title", label: "2026 Award 1 Title" },
+      { key: "home.awards2026.award1.desc", label: "2026 Award 1 Competition" },
+      { key: "home.awards2026.award1.image", label: "2026 Award 1 Image", type: "image" },
+      { key: "home.awards2026.award2.title", label: "2026 Award 2 Title" },
+      { key: "home.awards2026.award2.desc", label: "2026 Award 2 Competition" },
+      { key: "home.awards2026.award2.image", label: "2026 Award 2 Image", type: "image" },
       { key: "home.whataido.title", label: "What We Do Title" },
       { key: "home.whataido.desc", label: "What We Do Description", multiline: true },
       { key: "home.whataido.robot.title", label: "Robot Card Title" },
@@ -529,6 +537,48 @@ export default function PagesEditorPage() {
                     <div>
                       <label className="text-xs text-muted-foreground mb-1 block">Mission Description</label>
                       <InlineEdit field={fk("home.about.mission.desc")} value={c("home.about.mission.desc", "")} onChange={(v) => updateField("home.about.mission.desc", v)} />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Awards 2026 */}
+                <div className="rounded-xl border-2 bg-card p-6">
+                  <SectionLabel>2026 Awards Section</SectionLabel>
+                  <p className="text-xs text-muted-foreground mb-3">
+                    Stays hidden on the homepage until you add a section title or an award below. Upload photos of your awards — images show on the homepage.
+                  </p>
+                  <div className="space-y-3 mb-4">
+                    <div>
+                      <label className="text-xs text-muted-foreground mb-1 block">Awards Title</label>
+                      <InlineEdit field={fk("home.awards2026.title")} value={c("home.awards2026.title", "")} onChange={(v) => updateField("home.awards2026.title", v)} />
+                    </div>
+                    <div>
+                      <label className="text-xs text-muted-foreground mb-1 block">Awards Description</label>
+                      <InlineEdit field={fk("home.awards2026.desc")} value={c("home.awards2026.desc", "")} onChange={(v) => updateField("home.awards2026.desc", v)} />
+                    </div>
+                  </div>
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    <div className="rounded-lg border bg-muted/30 p-4">
+                      <label className="text-xs font-medium mb-2 block">Award Slot 1</label>
+                      <div className="space-y-2">
+                        <InlineEdit field={fk("home.awards2026.award1.title")} value={c("home.awards2026.award1.title", "")} onChange={(v) => updateField("home.awards2026.award1.title", v)} />
+                        <InlineEdit field={fk("home.awards2026.award1.desc")} value={c("home.awards2026.award1.desc", "")} onChange={(v) => updateField("home.awards2026.award1.desc", v)} />
+                        <div>
+                          <label className="text-xs text-muted-foreground mb-1 block">Award Photo</label>
+                          <InlineEdit field={fk("home.awards2026.award1.image")} value={c("home.awards2026.award1.image", "")} onChange={(v) => updateField("home.awards2026.award1.image", v)} rotate={c("home.awards2026.award1.image.rotate", "0")} onRotate={(v) => updateField("home.awards2026.award1.image.rotate", v)} />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="rounded-lg border bg-muted/30 p-4">
+                      <label className="text-xs font-medium mb-2 block">Award Slot 2</label>
+                      <div className="space-y-2">
+                        <InlineEdit field={fk("home.awards2026.award2.title")} value={c("home.awards2026.award2.title", "")} onChange={(v) => updateField("home.awards2026.award2.title", v)} />
+                        <InlineEdit field={fk("home.awards2026.award2.desc")} value={c("home.awards2026.award2.desc", "")} onChange={(v) => updateField("home.awards2026.award2.desc", v)} />
+                        <div>
+                          <label className="text-xs text-muted-foreground mb-1 block">Award Photo</label>
+                          <InlineEdit field={fk("home.awards2026.award2.image")} value={c("home.awards2026.award2.image", "")} onChange={(v) => updateField("home.awards2026.award2.image", v)} rotate={c("home.awards2026.award2.image.rotate", "0")} onRotate={(v) => updateField("home.awards2026.award2.image.rotate", v)} />
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>

@@ -101,6 +101,22 @@ export default function DashboardPage() {
     },
   ];
 
+  const activeMetrics = metrics.filter((m) =>
+    data.some(
+      (r) =>
+        Number(r[m.controlKey as keyof ChartRow]) !== 0 ||
+        Number(r[m.expKey as keyof ChartRow]) !== 0
+    )
+  );
+
+  const avgByKey = (key: string): number | null => {
+    const vals = data
+      .map((r) => Number((r as unknown as Record<string, unknown>)[key]))
+      .filter((n) => Number.isFinite(n) && n !== 0);
+    if (vals.length === 0) return null;
+    return Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
+  };
+
   return (
     <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-28">
       <div className="max-w-5xl mx-auto">
@@ -129,7 +145,7 @@ export default function DashboardPage() {
             </div>
             <div className="h-[300px] bg-muted rounded-xl animate-pulse" />
           </div>
-        ) : data.length === 0 ? (
+        ) : data.length === 0 || activeMetrics.length === 0 ? (
           <Card className="border-2 border-dashed">
             <CardContent className="pt-5">
               <div className="text-center py-16">
@@ -144,7 +160,7 @@ export default function DashboardPage() {
         ) : (
           <>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
-          {metrics.map((m) => {
+          {activeMetrics.map((m) => {
             const latest = data[data.length - 1];
             const controlVal = latest[m.controlKey as keyof typeof latest];
             const expVal = latest[m.expKey as keyof typeof latest];
@@ -189,16 +205,16 @@ export default function DashboardPage() {
           })}
         </div>
 
-        <Tabs defaultValue="co2" className="mb-8">
+        <Tabs defaultValue={activeMetrics[0]?.id ?? "co2"} className="mb-8">
           <TabsList className="w-full sm:w-auto grid grid-cols-3 sm:flex">
-            {metrics.map((m) => (
+            {activeMetrics.map((m) => (
               <TabsTrigger key={m.id} value={m.id} className="gap-1.5 text-xs">
                 <m.icon className="h-3 w-3 hidden sm:inline" />
                 {m.label}
               </TabsTrigger>
             ))}
           </TabsList>
-          {metrics.map((m) => (
+          {activeMetrics.map((m) => (
             <TabsContent key={m.id} value={m.id}>
               <Card className="border-2">
                 <CardContent className="pt-5">
@@ -219,10 +235,12 @@ export default function DashboardPage() {
                           dataKey="label"
                           tick={{ fontSize: 12 }}
                           stroke="hsl(var(--muted-foreground))"
+                          interval="preserveStartEnd"
                         />
                         <YAxis
                           tick={{ fontSize: 12 }}
                           stroke="hsl(var(--muted-foreground))"
+                          domain={["dataMin - 30", "dataMax + 30"]}
                         />
                         <Tooltip
                           contentStyle={{
@@ -237,7 +255,7 @@ export default function DashboardPage() {
                           dataKey={m.controlKey}
                           stroke="#94a3b8"
                           strokeWidth={2}
-                          name="Control"
+                          name="Control (Tank B)"
                           dot={{ r: 3, fill: "#94a3b8" }}
                         />
                         <Line
@@ -245,20 +263,30 @@ export default function DashboardPage() {
                           dataKey={m.expKey}
                           stroke="#10b981"
                           strokeWidth={2}
-                          name="Experiment"
+                          name="Experiment (Tank A)"
                           dot={{ r: 3, fill: "#10b981" }}
                         />
                       </LineChart>
                     </ResponsiveContainer>
                   </div>
-                  <div className="flex items-center gap-4 mt-4 text-xs text-muted-foreground">
+                  <div className="flex items-center gap-4 mt-4 text-xs text-muted-foreground flex-wrap">
                     <div className="flex items-center gap-1.5">
                       <div className="h-2.5 w-2.5 rounded-full bg-slate-400" />
-                      Control
+                      Control (Tank B)
+                      {avgByKey(m.controlKey) !== null && (
+                        <span className="text-muted-foreground/70">
+                          {" "}avg {avgByKey(m.controlKey)} {m.unit}
+                        </span>
+                      )}
                     </div>
                     <div className="flex items-center gap-1.5">
                       <div className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
-                      Experiment
+                      Experiment (Tank A)
+                      {avgByKey(m.expKey) !== null && (
+                        <span className="text-muted-foreground/70">
+                          {" "}avg {avgByKey(m.expKey)} {m.unit}
+                        </span>
+                      )}
                     </div>
                   </div>
                 </CardContent>
