@@ -20,7 +20,7 @@ import {
   Target,
   Lightbulb,
   Route,
-  MapPin,
+  ClipboardCheck,
 } from "lucide-react";
 import { useContent } from "@/lib/use-content";
 
@@ -488,10 +488,10 @@ export default function HomePage() {
                           <ArrowRight className="h-4 w-4" />
                         </Button>
                       </Link>
-                      <Link href="/planner/downloads">
+                      <Link href="/scorer">
                         <Button size="lg" variant="outline" className="gap-2 px-6 py-5 text-sm">
-                          <MapPin className="h-4 w-4" />
-                          Upload runs
+                          <ClipboardCheck className="h-4 w-4" />
+                          Practice Game Scorer
                         </Button>
                       </Link>
                     </div>
