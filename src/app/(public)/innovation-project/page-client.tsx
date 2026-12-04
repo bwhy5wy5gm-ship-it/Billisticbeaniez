@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
@@ -103,7 +104,7 @@ export default function InnovationProjectPage() {
                 {
                   icon: FlaskConical,
                   title: "Controlled Test",
-                  desc: "Compare with a control tank over 14 days",
+                  desc: "Compare with a control tank over 28 days",
                   color: "text-blue-500",
                   bg: "bg-blue-50 dark:bg-blue-950/20",
                 },
@@ -218,11 +219,31 @@ export default function InnovationProjectPage() {
               </div>
               <h2 className="text-2xl font-semibold">{getContent("innovation.results.title", "Results Summary")}</h2>
             </div>
-            <div className="p-6 rounded-xl bg-white/60 dark:bg-background/40 border border-cyan-200/50 dark:border-cyan-800/30 text-center backdrop-blur-sm">
+            <div className="p-6 rounded-xl bg-white/60 dark:bg-background/40 border border-cyan-200/50 dark:border-cyan-800/30 backdrop-blur-sm">
               <p className="text-muted-foreground leading-relaxed">
-                Visit the <span className="font-medium text-foreground">Dashboard</span> to see
-                live sensor data and charts comparing the control and experiment
-                tanks over the 14 day period.
+                {getContent("innovation.results.desc", "Over our 28 day experiment (20 October – 16 November 2026), Tank A — our experiment tank with underwater plants in saltwater — averaged 496 ppm of dissolved CO2, while Tank B — the freshwater control tank with no plants — averaged 669 ppm. Tank A's CO2 level fell from 605 to 446 ppm (about 3.7 ppm per day), more than three times faster than Tank B, which fell from 693 to 650 ppm (about 1.2 ppm per day). This confirms our hypothesis: plants performing photosynthesis absorb CO2 from the water.")}
+              </p>
+              <div className="grid sm:grid-cols-3 gap-4 mt-6">
+                {[
+                  { value: getContent("innovation.results.stat1.value", "496 ppm"), label: getContent("innovation.results.stat1.label", "Experiment Tank A average"), color: "text-emerald-600 dark:text-emerald-400" },
+                  { value: getContent("innovation.results.stat2.value", "669 ppm"), label: getContent("innovation.results.stat2.label", "Control Tank B average"), color: "text-slate-600 dark:text-slate-400" },
+                  { value: getContent("innovation.results.stat3.value", "173 ppm"), label: getContent("innovation.results.stat3.label", "Lower CO2 in Tank A (26%)"), color: "text-cyan-600 dark:text-cyan-400" },
+                ].map((stat, i) => (
+                  <div key={i} className="text-center p-4 rounded-xl bg-white/80 dark:bg-background/60 border border-cyan-200/40 dark:border-cyan-800/30">
+                    <div className={`text-2xl font-bold ${stat.color}`}>{stat.value}</div>
+                    <div className="text-xs text-muted-foreground mt-1">{stat.label}</div>
+                  </div>
+                ))}
+              </div>
+              <p className="text-sm text-muted-foreground mt-6">
+                Explore the full 28 day dataset on the{" "}
+                <Link
+                  href="/dashboard"
+                  className="font-medium text-foreground underline underline-offset-4 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors"
+                >
+                  live Dashboard
+                </Link>
+                .
               </p>
             </div>
           </div>
@@ -265,7 +286,7 @@ export default function InnovationProjectPage() {
             <div className="grid sm:grid-cols-2 gap-4">
               {[
                 { title: "More Species", desc: "Test different types of seaweed and phytoplankton to find the most effective CO2 absorber.", color: "text-emerald-500", bg: "bg-emerald-50 dark:bg-emerald-950/20", border: "border-emerald-200/50 dark:border-emerald-800/30" },
-                { title: "Longer Timeframe", desc: "Run the experiment for 30 days instead of 14 to capture longer term trends.", color: "text-blue-500", bg: "bg-blue-50 dark:bg-blue-950/20", border: "border-blue-200/50 dark:border-blue-800/30" },
+                { title: "Longer Timeframe", desc: "Run the experiment for 60 days instead of 28 to capture longer term trends.", color: "text-blue-500", bg: "bg-blue-50 dark:bg-blue-950/20", border: "border-blue-200/50 dark:border-blue-800/30" },
                 { title: "Larger Tanks", desc: "Scale up to larger tanks to test if the results hold at bigger volumes.", color: "text-cyan-500", bg: "bg-cyan-50 dark:bg-cyan-950/20", border: "border-cyan-200/50 dark:border-cyan-800/30" },
                 { title: "Community Sharing", desc: "Share our findings with local environmental groups and schools.", color: "text-rose-500", bg: "bg-rose-50 dark:bg-rose-950/20", border: "border-rose-200/50 dark:border-rose-800/30" },
               ].map((item, i) => (

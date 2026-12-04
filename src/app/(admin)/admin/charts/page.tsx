@@ -12,6 +12,8 @@ import {
   Plus,
   Trash2,
   Save,
+  Film,
+  Loader2,
 } from "lucide-react";
 
 interface ChartRow {
@@ -46,6 +48,9 @@ export default function AdminChartsPage() {
   const [saved, setSaved] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [error, setError] = useState("");
+  const [timelapseUrl, setTimelapseUrl] = useState("");
+  const [uploading, setUploading] = useState(false);
+  const [tlError, setTlError] = useState("");
 
   useEffect(() => {
     if (status === "unauthenticated") router.push("/login");
@@ -62,6 +67,13 @@ export default function AdminChartsPage() {
           setLoading(false);
         })
         .catch(() => setLoading(false));
+
+      fetch("/api/admin/content")
+        .then((r) => r.json())
+        .then((d: Record<string, string>) => {
+          setTimelapseUrl(d["dashboard.timelapse.url"] || "");
+        })
+        .catch(() => {});
     }
   }, [session]);
 
@@ -109,6 +121,65 @@ export default function AdminChartsPage() {
       setError("Failed to save");
     }
     setSaving(false);
+  }
+
+  async function handleTimelapseUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (file.size > 50 * 1024 * 1024) {
+      setTlError("Video is too large — maximum 50 MB.");
+      return;
+    }
+    setTlError("");
+    setUploading(true);
+    try {
+      const mint = await fetch("/api/admin/timelapse-upload", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ filename: file.name, contentType: file.type }),
+      });
+      const mintData = await mint.json();
+      if (!mint.ok) throw new Error(mintData.error || "Could not start upload");
+
+      const put = await fetch(mintData.signedUrl, {
+        method: "PUT",
+        headers: { "Content-Type": file.type || "video/mp4" },
+        body: file,
+      });
+      if (!put.ok) throw new Error(`Storage upload failed (${put.status})`);
+
+      const save = await fetch("/api/admin/content", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ key: "dashboard.timelapse.url", value: mintData.publicUrl }),
+      });
+      if (!save.ok) throw new Error("Video uploaded but saving failed");
+
+      setTimelapseUrl(mintData.publicUrl);
+    } catch (err) {
+      setTlError(err instanceof Error ? err.message : "Upload failed");
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function removeTimelapse() {
+    setTlError("");
+    setUploading(true);
+    try {
+      const res = await fetch("/api/admin/content", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ key: "dashboard.timelapse.url", value: "" }),
+      });
+      if (!res.ok) throw new Error("Failed to remove video");
+      setTimelapseUrl("");
+    } catch (err) {
+      setTlError(err instanceof Error ? err.message : "Failed to remove video");
+    } finally {
+      setUploading(false);
+    }
   }
 
   if (status === "loading" || !session) return null;
@@ -287,6 +358,57 @@ export default function AdminChartsPage() {
             ))}
           </div>
         )}
+
+        {/* Timelapse video */}
+        <Card className="border-2 mt-8">
+          <CardContent className="pt-5">
+            <div className="flex items-center gap-2 mb-1">
+              <Film className="h-4 w-4 text-cyan-500" />
+              <h2 className="font-semibold text-sm">Timelapse Video</h2>
+            </div>
+            <p className="text-xs text-muted-foreground mb-4">
+              Shows on the public dashboard below the CO2 graph. MP4, WebM, or
+              MOV, up to 50 MB.
+            </p>
+            {tlError && <p className="text-xs text-red-500 mb-3">{tlError}</p>}
+            {timelapseUrl && (
+              <div className="mb-4 max-w-2xl">
+                <video
+                  src={timelapseUrl}
+                  controls
+                  preload="metadata"
+                  className="w-full max-h-64 rounded-lg bg-black"
+                />
+              </div>
+            )}
+            <div className="flex items-center gap-3 flex-wrap">
+              <Input
+                type="file"
+                accept="video/*"
+                onChange={handleTimelapseUpload}
+                disabled={uploading}
+                className="h-10 max-w-xs"
+              />
+              {uploading && (
+                <span className="text-xs text-muted-foreground flex items-center gap-1.5">
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  Uploading...
+                </span>
+              )}
+              {timelapseUrl && !uploading && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="gap-1.5 text-red-500 hover:text-red-600"
+                  onClick={removeTimelapse}
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  Remove video
+                </Button>
+              )}
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );

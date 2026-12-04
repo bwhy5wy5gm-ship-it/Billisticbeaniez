@@ -90,6 +90,27 @@ export default function HomePage() {
 
   return (
     <div className={mounted ? "animate-in" : "opacity-0"}>
+      {/* Celebration Banner — turned on/off with the switch in Admin → Pages */}
+      {getContent("home.banner.enabled", "1") === "1" &&
+        getContent("home.banner.title", "See you at Nationals West at Curtin University!") && (
+        <section className="relative overflow-hidden border-b">
+          <div className="absolute inset-0 bg-gradient-to-r from-cyan-600 via-blue-500 to-emerald-500" />
+          <div className="absolute inset-0 bg-grid opacity-20" />
+          <div className="relative container mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div className="max-w-3xl mx-auto text-center">
+              <p className="font-bold text-white text-base sm:text-lg">
+                {getContent("home.banner.title", "See you at Nationals West at Curtin University!")}
+              </p>
+              {getContent("home.banner.desc", "We've qualified for Nationals West — let's go, Billistic Beaniez!") && (
+                <p className="text-sm text-white/85 mt-0.5">
+                  {getContent("home.banner.desc", "We've qualified for Nationals West — let's go, Billistic Beaniez!")}
+                </p>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* Hero */}
       <section className="relative overflow-hidden border-b">
         <div className="absolute inset-0 bg-gradient-to-br from-cyan-50 via-blue-50/40 to-emerald-50 dark:from-cyan-950/20 dark:via-blue-950/10 dark:to-emerald-950/20" />

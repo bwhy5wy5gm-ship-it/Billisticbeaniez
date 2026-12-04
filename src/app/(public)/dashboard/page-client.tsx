@@ -19,7 +19,9 @@ import {
   Thermometer,
   TrendingDown,
   BarChart3,
+  Film,
 } from "lucide-react";
+import { useContent } from "@/lib/use-content";
 
 interface ChartRow {
   id?: string;
@@ -40,6 +42,8 @@ export default function DashboardPage() {
   const [data, setData] = useState<ChartRow[]>([]);
   const [lastUpdated, setLastUpdated] = useState("");
   const [loading, setLoading] = useState(true);
+  const { getContent } = useContent();
+  const timelapseUrl = getContent("dashboard.timelapse.url", "");
 
   useEffect(() => {
     let alive = true;
@@ -294,6 +298,26 @@ export default function DashboardPage() {
             </TabsContent>
           ))}
         </Tabs>
+
+        {timelapseUrl && (
+          <Card className="border-2">
+            <CardContent className="pt-5">
+              <div className="flex items-center gap-2 mb-4">
+                <Film className="h-4 w-4 text-cyan-500" />
+                <h3 className="font-semibold text-sm">Timelapse</h3>
+              </div>
+              <video
+                src={timelapseUrl}
+                controls
+                playsInline
+                muted
+                loop
+                preload="metadata"
+                className="w-full max-h-[70vh] rounded-lg bg-black"
+              />
+            </CardContent>
+          </Card>
+        )}
           </>
         )}
       </div>

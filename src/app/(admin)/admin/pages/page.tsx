@@ -6,6 +6,7 @@ import { useEffect, useState, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
 import { Save, CheckCircle, Eye, Pencil, ImagePlus, X, Beaker, Atom, Plus, RotateCcw, RotateCw } from "lucide-react";
 import { invalidateContent } from "@/lib/use-content";
 
@@ -28,6 +29,9 @@ const PAGES: { id: string; label: string; route: string; fields: Field[] }[] = [
       { key: "home.hero.image", label: "Hero Image", type: "image" },
       { key: "home.hero.button1", label: "Button 1" },
       { key: "home.hero.button2", label: "Button 2" },
+      { key: "home.banner.enabled", label: "Banner Enabled" },
+      { key: "home.banner.title", label: "Banner Title" },
+      { key: "home.banner.desc", label: "Banner Description", multiline: true },
       { key: "home.about.title", label: "About Us Title" },
       { key: "home.about.desc", label: "About Us Description", multiline: true },
       { key: "home.about.mission.title", label: "Mission Title" },
@@ -99,6 +103,14 @@ const PAGES: { id: string; label: string; route: string; fields: Field[] }[] = [
       { key: "innovation.solution.desc", label: "Solution Description", multiline: true },
       { key: "innovation.science.title", label: "Science Title" },
       { key: "innovation.science.desc", label: "Science Description", multiline: true },
+      { key: "innovation.results.title", label: "Results Title" },
+      { key: "innovation.results.desc", label: "Results Description", multiline: true },
+      { key: "innovation.results.stat1.value", label: "Result Stat 1 Value" },
+      { key: "innovation.results.stat1.label", label: "Result Stat 1 Label" },
+      { key: "innovation.results.stat2.value", label: "Result Stat 2 Value" },
+      { key: "innovation.results.stat2.label", label: "Result Stat 2 Label" },
+      { key: "innovation.results.stat3.value", label: "Result Stat 3 Value" },
+      { key: "innovation.results.stat3.label", label: "Result Stat 3 Label" },
     ],
   },
   {
@@ -485,6 +497,32 @@ export default function PagesEditorPage() {
                   <InlineEdit field={fk("site.footer.logo")} value={c("site.footer.logo", "")} onChange={(v) => updateField("site.footer.logo", v)} rotate={c("site.footer.logo.rotate", "0")} onRotate={(v) => updateField("site.footer.logo.rotate", v)} />
                 </div>
 
+                {/* Celebration Banner */}
+                <div className="rounded-xl border-2 bg-card p-6">
+                  <SectionLabel>Celebration Banner</SectionLabel>
+                  <div className="flex items-center justify-between gap-4 mb-4 pb-4 border-b">
+                    <div>
+                      <p className="text-sm font-medium">Show banner on the homepage</p>
+                      <p className="text-xs text-muted-foreground">Switch off to remove the banner, switch on to bring it back. Your text stays saved either way.</p>
+                    </div>
+                    <Switch
+                      checked={c("home.banner.enabled", "1") !== "0"}
+                      onCheckedChange={(v) => updateField("home.banner.enabled", v ? "1" : "0")}
+                      aria-label="Show banner on the homepage"
+                    />
+                  </div>
+                  <div className="space-y-3">
+                    <div>
+                      <label className="text-xs text-muted-foreground mb-1 block">Banner Title</label>
+                      <InlineEdit field={fk("home.banner.title")} value={c("home.banner.title", "")} onChange={(v) => updateField("home.banner.title", v)} />
+                    </div>
+                    <div>
+                      <label className="text-xs text-muted-foreground mb-1 block">Banner Description</label>
+                      <InlineEdit field={fk("home.banner.desc")} value={c("home.banner.desc", "")} onChange={(v) => updateField("home.banner.desc", v)} />
+                    </div>
+                  </div>
+                </div>
+
                 {/* Hero */}
                 <div className="rounded-xl border-2 overflow-hidden">
                   <div className="bg-gradient-to-br from-cyan-50 via-blue-50/40 to-emerald-50 dark:from-cyan-950/20 dark:via-blue-950/10 dark:to-emerald-950/20 p-8 text-center relative">
@@ -782,6 +820,25 @@ export default function PagesEditorPage() {
                     </div>
                   </div>
                 ))}
+
+                {/* Results Summary */}
+                <div className="rounded-xl border-2 bg-card p-6">
+                  <SectionLabel>Results Summary Section</SectionLabel>
+                  <InlineEdit field={fk("innovation.results.title")} value={c("innovation.results.title", "")} onChange={(v) => updateField("innovation.results.title", v)} />
+                  <div className="mt-2">
+                    <InlineEdit field={fk("innovation.results.desc")} value={c("innovation.results.desc", "")} onChange={(v) => updateField("innovation.results.desc", v)} />
+                  </div>
+                  <div className="mt-4 grid sm:grid-cols-3 gap-3">
+                    {[1, 2, 3].map((i) => (
+                      <div key={i} className="rounded-lg border bg-muted/30 p-3 space-y-1.5">
+                        <label className="text-xs text-muted-foreground block">Stat {i} Value</label>
+                        <InlineEdit field={fk(`innovation.results.stat${i}.value`)} value={c(`innovation.results.stat${i}.value`, "")} onChange={(v) => updateField(`innovation.results.stat${i}.value`, v)} />
+                        <label className="text-xs text-muted-foreground block">Stat {i} Label</label>
+                        <InlineEdit field={fk(`innovation.results.stat${i}.label`)} value={c(`innovation.results.stat${i}.label`, "")} onChange={(v) => updateField(`innovation.results.stat${i}.label`, v)} />
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </>
             )}
 
