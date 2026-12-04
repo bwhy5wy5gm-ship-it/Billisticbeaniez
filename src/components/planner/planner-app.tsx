@@ -8,6 +8,7 @@ import {
   Ban,
   BarChart3,
   Bot,
+  ClipboardCheck,
   Download,
   Eraser,
   Flag,
@@ -517,6 +518,13 @@ export function PlannerApp() {
           </span>
 
           <div className="ml-auto flex items-center gap-2">
+            <Link href="/scorer" title="Practice Game scorer">
+              <Button size="sm" variant="outline" className="h-7 gap-1 text-xs">
+                <ClipboardCheck className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Practice Game</span>
+                <span className="sm:hidden">Practice</span>
+              </Button>
+            </Link>
             <span
               className="hidden text-[11px] text-foreground sm:inline"
               title="Auto save is off. Your runs stay on this device until you download them from Downloads."

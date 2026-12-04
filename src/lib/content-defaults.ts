@@ -60,6 +60,7 @@ export const defaults: Record<string, string> = {
   "robot.image": "",
   "innovation.hero.title": "Our Innovation Project",
   "innovation.hero.desc": "The research behind our FLL Innovation Project and why it matters for solving real world challenges.",
+  "innovation.hero.image": "",
   "innovation.problem.title": "The Problem",
   "innovation.problem.desc": "Carbon dioxide (CO2) levels in Earth's atmosphere are rising, causing global temperatures to increase. Oceans absorb about 30% of the CO2 we release, but this comes at a cost: dissolved CO2 makes ocean water more acidic, harming marine ecosystems.",
   "innovation.hypothesis.title": "Our Hypothesis",

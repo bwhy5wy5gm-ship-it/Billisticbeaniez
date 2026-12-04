@@ -237,16 +237,15 @@ export default function HomePage() {
                   )}
                 </div>
               )}
-              <div
-                className={`grid gap-6 max-w-4xl mx-auto ${
-                  getContent("home.awards2026.award1.title", "") &&
-                  getContent("home.awards2026.award2.title", "")
-                    ? "sm:grid-cols-2"
-                    : ""
-                }`}
-              >
+              <div className="grid sm:grid-cols-2 gap-6 max-w-4xl mx-auto">
                 {getContent("home.awards2026.award1.title", "") && (
-                  <Card className="border-2 border-emerald-200/80 dark:border-emerald-800/50 overflow-hidden">
+                  <Card
+                    className={`border-2 border-emerald-200/80 dark:border-emerald-800/50 overflow-hidden ${
+                      getContent("home.awards2026.award2.title", "")
+                        ? ""
+                        : "sm:col-span-2 sm:mx-auto sm:w-[calc(50%_-_0.75rem)]"
+                    }`}
+                  >
                     {getContent("home.awards2026.award1.image", "") ? (
                       <div className="aspect-[16/10] bg-muted overflow-hidden">
                         <img
@@ -276,7 +275,13 @@ export default function HomePage() {
                   </Card>
                 )}
                 {getContent("home.awards2026.award2.title", "") && (
-                  <Card className="border-2 border-cyan-200/80 dark:border-cyan-800/50 overflow-hidden">
+                  <Card
+                    className={`border-2 border-cyan-200/80 dark:border-cyan-800/50 overflow-hidden ${
+                      getContent("home.awards2026.award1.title", "")
+                        ? ""
+                        : "sm:col-span-2 sm:mx-auto sm:w-[calc(50%_-_0.75rem)]"
+                    }`}
+                  >
                     {getContent("home.awards2026.award2.image", "") ? (
                       <div className="aspect-[16/10] bg-muted overflow-hidden">
                         <img

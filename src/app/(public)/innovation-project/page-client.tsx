@@ -46,6 +46,18 @@ export default function InnovationProjectPage() {
           </p>
         </div>
 
+        {/* Hero image (uploaded from Admin > Pages > Innovation) */}
+        {getContent("innovation.hero.image", "") && (
+          <div className="mb-16 overflow-hidden rounded-2xl border-2 border-purple-200/60 bg-muted dark:border-purple-800/50">
+            <img
+              src={getContent("innovation.hero.image", "")}
+              alt={getContent("innovation.hero.title", "Innovation Project")}
+              className="aspect-[16/7] w-full object-cover"
+              style={{ transform: `rotate(${getContent("innovation.hero.image.rotate", "0")}deg)` }}
+            />
+          </div>
+        )}
+
         {/* Problem */}
         <Card className="border-2 mb-16 hover:shadow-lg transition-shadow duration-300">
           <CardContent className="p-8">
