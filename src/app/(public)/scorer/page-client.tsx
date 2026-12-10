@@ -33,15 +33,10 @@ function formatTime(total: number): string {
   return `${minutes}:${seconds.toString().padStart(2, "0")}`;
 }
 
-/** Web Audio beeps for the match timer (start, final countdown, time up). */
+/** Web Audio context + mute for the scorer's uploaded timer sound. */
 function useMatchSounds() {
   const ctxRef = useRef<AudioContext | null>(null);
-  const mutedRef = useRef(false);
   const [muted, setMutedState] = useState(false);
-
-  useEffect(() => {
-    mutedRef.current = muted;
-  }, [muted]);
 
   const ensureContext = useCallback(() => {
     if (typeof window === "undefined") return null;
@@ -62,30 +57,7 @@ function useMatchSounds() {
     return ctxRef.current;
   }, []);
 
-  const beep = useCallback((freq: number, durationMs: number, delay = 0, gain = 0.12) => {
-    if (mutedRef.current) return;
-    const ctx = ctxRef.current;
-    if (!ctx) return;
-    // Small lead-in so sounds scheduled right after a resume() still play.
-    const start = ctx.currentTime + Math.max(delay, 0.05);
-    try {
-      const osc = ctx.createOscillator();
-      const vol = ctx.createGain();
-      osc.type = "square";
-      osc.frequency.setValueAtTime(freq, start);
-      vol.gain.setValueAtTime(0.0001, start);
-      vol.gain.exponentialRampToValueAtTime(gain, start + 0.015);
-      vol.gain.exponentialRampToValueAtTime(0.0001, start + durationMs / 1000);
-      osc.connect(vol);
-      vol.connect(ctx.destination);
-      osc.start(start);
-      osc.stop(start + durationMs / 1000 + 0.05);
-    } catch {
-      // Audio is a nice-to-have; never break the timer over it.
-    }
-  }, []);
-
-  return { ensureContext, beep, muted, setMuted: setMutedState };
+  return { ensureContext, muted, setMuted: setMutedState };
 }
 
 function YesNoControl({
@@ -294,7 +266,7 @@ export default function ScorerPageClient() {
   }, []);
   const resetScore = useCallback(() => setValues(initialState), []);
 
-  const { ensureContext, beep, muted, setMuted } = useMatchSounds();
+  const { ensureContext, muted, setMuted } = useMatchSounds();
   const { getContent } = useContent();
 
   // Custom timer sound: audio extracted from a video uploaded in Admin > Pages > Scorer.
@@ -305,8 +277,13 @@ export default function ScorerPageClient() {
   const customSrcRef = useRef<AudioBufferSourceNode | null>(null);
   const customGainRef = useRef<GainNode | null>(null);
   const wantLoopRef = useRef(false);
+  const endGraceRef = useRef<number | null>(null);
 
   const stopCustom = useCallback(() => {
+    if (endGraceRef.current !== null) {
+      window.clearTimeout(endGraceRef.current);
+      endGraceRef.current = null;
+    }
     wantLoopRef.current = false;
     if (customSrcRef.current) {
       try {
@@ -392,7 +369,6 @@ export default function ScorerPageClient() {
     if (remaining <= 0) return;
     endsAtRef.current = Date.now() + remaining * 1000;
     lastSecondRef.current = remaining;
-    beep(880, 180);
     setRunning(true);
     if (audioUrl) {
       if (audioMode === "loop") {
@@ -405,7 +381,7 @@ export default function ScorerPageClient() {
         void loadCustom();
       }
     }
-  }, [remaining, ensureContext, beep, audioUrl, audioMode, loadCustom, playCustom]);
+  }, [remaining, ensureContext, audioUrl, audioMode, loadCustom, playCustom]);
 
   const pauseTimer = useCallback(() => {
     const secs = Math.max(0, Math.ceil((endsAtRef.current - Date.now()) / 1000));
@@ -430,19 +406,20 @@ export default function ScorerPageClient() {
       setRemaining(secs);
       if (secs !== lastSecondRef.current) {
         lastSecondRef.current = secs;
-        if (secs > 0 && secs <= 10) {
-          // Final countdown: rising pitch each second.
-          beep(900 + (10 - secs) * 35, 90);
-        }
         if (secs === 0) {
-          // Time up: custom sound if it is set to play at the end, otherwise the alarm beeps.
-          stopCustom();
-          if (audioUrl && audioMode === "end" && customBufRef.current) {
-            playCustom(false);
-          } else {
-            beep(988, 180, 0.05);
-            beep(988, 180, 0.3);
-            beep(988, 420, 0.55);
+          // Time up: no beeps — the uploaded sound keeps playing for 5 more
+          // seconds (started at 0:00 in "end" mode, already running in "loop"
+          // mode), then stops.
+          wantLoopRef.current = false; // a still-loading sound must not start late.
+          if (audioUrl && customBufRef.current) {
+            if (audioMode === "end") {
+              stopCustom();
+              playCustom(false);
+            }
+            endGraceRef.current = window.setTimeout(() => {
+              endGraceRef.current = null;
+              stopCustom();
+            }, 5000);
           }
           setRunning(false);
         }
@@ -450,7 +427,7 @@ export default function ScorerPageClient() {
     };
     const id = window.setInterval(tick, 100);
     return () => window.clearInterval(id);
-  }, [running, beep, stopCustom, audioUrl, audioMode, playCustom]);
+  }, [running, stopCustom, audioUrl, audioMode, playCustom]);
 
   const pct = (remaining / MATCH_SECONDS) * 100;
   const done = remaining === 0;

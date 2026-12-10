@@ -1023,8 +1023,8 @@ export default function PagesEditorPage() {
                   </p>
                   <div className="space-y-2">
                     {[
-                      { value: "end", label: "Match ends (0:00)", desc: "Plays once as the time-up alarm instead of the beeps." },
-                      { value: "loop", label: "During the match", desc: "Loops from the start while the timer runs; stops on pause and reset." },
+                      { value: "end", label: "Match ends (0:00)", desc: "Starts when the clock hits 0:00 and stops after 5 seconds." },
+                      { value: "loop", label: "During the match", desc: "Loops from the start while the timer runs; keeps playing 5 seconds past 0:00; stops on pause and reset." },
                     ].map((opt) => (
                       <label
                         key={opt.value}
