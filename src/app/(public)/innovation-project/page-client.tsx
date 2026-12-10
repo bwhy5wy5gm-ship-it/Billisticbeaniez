@@ -26,24 +26,42 @@ import { useContent } from "@/lib/use-content";
 export default function InnovationProjectPage() {
   const { getContent } = useContent();
 
+  const heroVideo = getContent("innovation.hero.video", "");
+
   return (
     <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-16">
       <div className="max-w-5xl mx-auto">
-        {/* Header */}
-        <div className="text-center mb-16">
-          <Badge
-            variant="secondary"
-            className="mb-4 gap-1.5 px-4 py-1.5 border border-purple-200/60 dark:border-purple-800/60 bg-purple-50 dark:bg-purple-950/30 text-purple-700 dark:text-purple-300"
-          >
-            <Microscope className="h-3.5 w-3.5" />
-            Innovation
-          </Badge>
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">
-            {getContent("innovation.hero.title", "Innovation Project")}
-          </h1>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto text-balance">
-            {getContent("innovation.hero.desc", "The research behind our experiment and why removing CO2 from ocean water matters for climate change.")}
-          </p>
+        {/* Header (optional background video from Admin > Pages > Innovation) */}
+        <div className={`relative text-center mb-16 ${heroVideo ? "overflow-hidden rounded-2xl border border-purple-200/60 dark:border-purple-800/60" : ""}`}>
+          {heroVideo && (
+            <>
+              <video
+                className="absolute inset-0 h-full w-full object-cover"
+                src={heroVideo}
+                autoPlay
+                muted
+                loop
+                playsInline
+                aria-hidden
+              />
+              <div className="absolute inset-0 bg-black/45" />
+            </>
+          )}
+          <div className={heroVideo ? "relative px-6 py-16" : ""}>
+            <Badge
+              variant="secondary"
+              className="mb-4 gap-1.5 px-4 py-1.5 border border-purple-200/60 dark:border-purple-800/60 bg-purple-50 dark:bg-purple-950/30 text-purple-700 dark:text-purple-300"
+            >
+              <Microscope className="h-3.5 w-3.5" />
+              Innovation
+            </Badge>
+            <h1 className={`text-4xl md:text-5xl font-bold mb-4 ${heroVideo ? "text-white drop-shadow" : ""}`}>
+              {getContent("innovation.hero.title", "Innovation Project")}
+            </h1>
+            <p className={`text-lg max-w-2xl mx-auto text-balance ${heroVideo ? "text-white/90" : "text-muted-foreground"}`}>
+              {getContent("innovation.hero.desc", "The research behind our experiment and why removing CO2 from ocean water matters for climate change.")}
+            </p>
+          </div>
         </div>
 
         {/* Hero image (uploaded from Admin > Pages > Innovation) */}

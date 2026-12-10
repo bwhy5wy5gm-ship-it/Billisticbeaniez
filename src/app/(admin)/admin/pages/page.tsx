@@ -11,7 +11,7 @@ import { Save, CheckCircle, Eye, Pencil, ImagePlus, X, Beaker, Atom, Plus, Rotat
 import { invalidateContent } from "@/lib/use-content";
 import { extractAudioFromVideo } from "@/lib/audio-extract";
 
-type Field = { key: string; label: string; multiline?: boolean; type?: "text" | "image" | "attachments" };
+type Field = { key: string; label: string; multiline?: boolean; type?: "text" | "image" | "attachments" | "video" };
 
 const PAGES: { id: string; label: string; route: string; fields: Field[] }[] = [
   {
@@ -76,6 +76,7 @@ const PAGES: { id: string; label: string; route: string; fields: Field[] }[] = [
       { key: "robot.hero.title", label: "Hero Title" },
       { key: "robot.hero.desc", label: "Hero Description", multiline: true },
       { key: "robot.hero.image", label: "Hero Image", type: "image" },
+      { key: "robot.hero.video", label: "Hero Video", type: "video" },
       { key: "robot.image", label: "Robot Photo", type: "image" },
       { key: "robot.name.title", label: "Name Title" },
       { key: "robot.name.value", label: "Robot Name" },
@@ -96,6 +97,7 @@ const PAGES: { id: string; label: string; route: string; fields: Field[] }[] = [
       { key: "innovation.hero.title", label: "Hero Title" },
       { key: "innovation.hero.desc", label: "Hero Description", multiline: true },
       { key: "innovation.hero.image", label: "Hero Image", type: "image" },
+      { key: "innovation.hero.video", label: "Hero Video", type: "video" },
       { key: "innovation.problem.title", label: "Problem Title" },
       { key: "innovation.problem.desc", label: "Problem Description", multiline: true },
       { key: "innovation.hypothesis.title", label: "Hypothesis Title" },
@@ -342,6 +344,108 @@ function AttachmentsEditor({ value, onChange }: { value: string; onChange: (v: s
       <button onClick={add} className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
         <Plus className="h-4 w-4" /> Add attachment
       </button>
+    </div>
+  );
+}
+
+/** ~150 MB guard — beyond this, phones' recordings get unwieldy to transfer. */
+const MAX_VIDEO_BYTES = 150 * 1024 * 1024;
+
+/**
+ * Uploads a background video straight to Supabase storage via a signed URL
+ * (videos exceed Vercel's 4.5 MB request limit for our own API routes).
+ * The value is the public URL stored in content; the page renders it as a
+ * muted looping background.
+ */
+function VideoUpload({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const [status, setStatus] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function handleFile(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (file.size > MAX_VIDEO_BYTES) {
+      setStatus(`Error: that video is ${(file.size / 1048576).toFixed(0)} MB — the limit is ${MAX_VIDEO_BYTES / 1048576} MB.`);
+      return;
+    }
+    setBusy(true);
+    setStatus(`Uploading video (${(file.size / 1048576).toFixed(1)} MB)…`);
+    try {
+      const urlRes = await fetch("/api/upload-url", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: file.name }),
+      });
+      let urlData: { signedUrl?: string; publicUrl?: string; error?: string } = {};
+      try {
+        urlData = await urlRes.json();
+      } catch {
+        // Non-JSON error body (e.g. a proxy's plain-text 413 page).
+      }
+      if (!urlRes.ok || !urlData.signedUrl || !urlData.publicUrl) {
+        throw new Error(urlData.error || `upload failed (HTTP ${urlRes.status})`);
+      }
+
+      const fd = new FormData();
+      fd.append("cacheControl", "3600");
+      fd.append("", file);
+      const put = await fetch(urlData.signedUrl, {
+        method: "PUT",
+        body: fd,
+        headers: { "x-upsert": "false" },
+      });
+      if (!put.ok) {
+        const text = await put.text().catch(() => "");
+        throw new Error(text || `storage rejected the upload (HTTP ${put.status})`);
+      }
+
+      onChange(urlData.publicUrl);
+      setStatus("Done — press Save to apply it to the page.");
+    } catch (err) {
+      setStatus(`Error: ${err instanceof Error ? err.message : String(err)}.`);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="space-y-3">
+      {status && (
+        <p className={`text-xs font-medium ${status.startsWith("Error") ? "text-red-500" : "text-cyan-600"}`}>
+          {status}
+        </p>
+      )}
+      {value ? (
+        <>
+          <video
+            src={value}
+            controls
+            muted
+            playsInline
+            className="max-h-56 w-full rounded-lg border bg-black object-contain"
+          />
+          <div className="flex flex-wrap gap-2">
+            <label className={`inline-flex items-center gap-1.5 rounded-lg border border-input bg-background px-3 py-1.5 text-sm font-medium hover:bg-muted ${busy ? "opacity-50" : "cursor-pointer"}`}>
+              <ImagePlus className="h-3.5 w-3.5" /> Replace video
+              <input type="file" accept="video/*" className="hidden" onChange={handleFile} disabled={busy} />
+            </label>
+            <button
+              onClick={() => { onChange(""); setStatus(null); }}
+              disabled={busy}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-red-500 px-3 py-1.5 text-sm font-medium text-white hover:bg-red-600 disabled:opacity-50"
+            >
+              <X className="h-3.5 w-3.5" /> Remove
+            </button>
+          </div>
+        </>
+      ) : (
+        <label className={`flex h-32 flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed text-muted-foreground transition-colors ${busy ? "cursor-wait" : "cursor-pointer hover:bg-muted/50"}`}>
+          <input type="file" accept="video/*" className="hidden" onChange={handleFile} disabled={busy} />
+          <Upload className="h-5 w-5" />
+          <span className="text-sm">{busy ? "Uploading…" : "Upload video (plays on loop, no sound)"}</span>
+        </label>
+      )}
     </div>
   );
 }
@@ -773,6 +877,15 @@ export default function PagesEditorPage() {
                   </div>
                 </div>
 
+                {/* Hero Background Video */}
+                <div className="rounded-xl border-2 bg-card p-6">
+                  <SectionLabel>Hero Background Video</SectionLabel>
+                  <p className="text-xs text-muted-foreground mb-3">
+                    Optional. Plays on a loop behind the hero text with no sound. MP4 or WebM, up to 150 MB.
+                  </p>
+                  <VideoUpload value={c("robot.hero.video", "")} onChange={(v) => updateField("robot.hero.video", v)} />
+                </div>
+
                 {/* Robot Photo */}
                 <div className="rounded-xl border-2 bg-card p-6">
                   <SectionLabel>Robot Photo</SectionLabel>
@@ -844,6 +957,15 @@ export default function PagesEditorPage() {
                       </div>
                     </div>
                   </div>
+                </div>
+
+                {/* Hero Background Video */}
+                <div className="rounded-xl border-2 bg-card p-6">
+                  <SectionLabel>Hero Background Video</SectionLabel>
+                  <p className="text-xs text-muted-foreground mb-3">
+                    Optional. Plays on a loop behind the hero text with no sound. MP4 or WebM, up to 150 MB.
+                  </p>
+                  <VideoUpload value={c("innovation.hero.video", "")} onChange={(v) => updateField("innovation.hero.video", v)} />
                 </div>
 
                 {/* Content Sections */}
