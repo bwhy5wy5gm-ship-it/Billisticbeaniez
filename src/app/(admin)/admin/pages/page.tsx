@@ -2,13 +2,14 @@
 
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, type ChangeEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
-import { Save, CheckCircle, Eye, Pencil, ImagePlus, X, Beaker, Atom, Plus, RotateCcw, RotateCw } from "lucide-react";
+import { Save, CheckCircle, Eye, Pencil, ImagePlus, X, Beaker, Atom, Plus, RotateCcw, RotateCw, Upload } from "lucide-react";
 import { invalidateContent } from "@/lib/use-content";
+import { extractAudioFromVideo } from "@/lib/audio-extract";
 
 type Field = { key: string; label: string; multiline?: boolean; type?: "text" | "image" | "attachments" };
 
@@ -161,6 +162,15 @@ const PAGES: { id: string; label: string; route: string; fields: Field[] }[] = [
       { key: "contact.form.button", label: "Submit Button" },
       { key: "contact.success.title", label: "Success Title" },
       { key: "contact.success.desc", label: "Success Message", multiline: true },
+    ],
+  },
+  {
+    id: "scorer",
+    label: "Scorer",
+    route: "/scorer",
+    fields: [
+      { key: "scorer.timer.audio", label: "Timer Sound" },
+      { key: "scorer.timer.audioMode", label: "Play When" },
     ],
   },
 ];
@@ -340,6 +350,7 @@ export default function PagesEditorPage() {
   const { data: session, status } = useSession();
   const router = useRouter();
   const [activePage, setActivePage] = useState(PAGES[0].id);
+  const [soundStatus, setSoundStatus] = useState<string | null>(null);
   const [content, setContent] = useState<Record<string, string>>({});
   const [original, setOriginal] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
@@ -369,6 +380,26 @@ export default function PagesEditorPage() {
   const pageConfig = PAGES.find((p) => p.id === activePage)!;
   const fk = (key: string) => pageConfig.fields.find((f) => f.key === key)!;
   const hasChanges = pageConfig.fields.some((f) => (content[f.key] || "") !== (original[f.key] || ""));
+
+  async function handleTimerSoundFile(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setSoundStatus("Extracting audio from video…");
+    try {
+      const audio = await extractAudioFromVideo(file);
+      setSoundStatus(`Uploading sound (${(audio.size / 1048576).toFixed(1)} MB)…`);
+      const fd = new FormData();
+      fd.append("file", audio);
+      const res = await fetch("/api/upload", { method: "POST", body: fd });
+      const data = await res.json();
+      if (!data.url) throw new Error(data.error || "Upload failed");
+      updateField("scorer.timer.audio", data.url);
+      setSoundStatus("Done — press Save to apply it to the timer.");
+    } catch (err) {
+      setSoundStatus(`Error: ${err instanceof Error ? err.message : String(err)}. Try an mp4 or webm video.`);
+    }
+  }
 
   async function saveAll() {
     setSaving(true);
@@ -916,6 +947,95 @@ export default function PagesEditorPage() {
                       <label className="text-xs text-muted-foreground mb-1 block">Success Message</label>
                       <InlineEdit field={fk("contact.success.desc")} value={c("contact.success.desc", "")} onChange={(v) => updateField("contact.success.desc", v)} />
                     </div>
+                  </div>
+                </div>
+              </>
+            )}
+
+            {activePage === "scorer" && (
+              <>
+                {/* Timer Sound */}
+                <div className="rounded-xl border-2 bg-card p-6">
+                  <SectionLabel>Timer Sound</SectionLabel>
+                  <p className="text-xs text-muted-foreground mb-3">
+                    Upload a video file (mp4 or webm). Its audio is extracted automatically and plays
+                    in the Practice Game Scorer timer. Long audio is trimmed to 3 minutes.
+                  </p>
+                  {soundStatus && (
+                    <p
+                      className={`mb-3 text-xs font-medium ${
+                        soundStatus.startsWith("Error") ? "text-red-500" : "text-cyan-600"
+                      }`}
+                    >
+                      {soundStatus}
+                    </p>
+                  )}
+                  {c("scorer.timer.audio", "") ? (
+                    <div className="space-y-3">
+                      <audio
+                        controls
+                        src={c("scorer.timer.audio", "")}
+                        className="w-full"
+                      >
+                        <a href={c("scorer.timer.audio", "")}>Download sound</a>
+                      </audio>
+                      <div className="flex flex-wrap gap-2">
+                        <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-input bg-background px-3 py-1.5 text-sm font-medium hover:bg-muted">
+                          <ImagePlus className="h-3.5 w-3.5" /> Replace video
+                          <input type="file" accept="video/*" className="hidden" onChange={handleTimerSoundFile} />
+                        </label>
+                        <button
+                          onClick={() => {
+                            updateField("scorer.timer.audio", "");
+                            setSoundStatus(null);
+                          }}
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-red-500 px-3 py-1.5 text-sm font-medium text-white hover:bg-red-600"
+                        >
+                          <X className="h-3.5 w-3.5" /> Remove
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <label className="flex h-32 cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed text-muted-foreground transition-colors hover:bg-muted/50">
+                      <input type="file" accept="video/*" className="hidden" onChange={handleTimerSoundFile} />
+                      <Upload className="h-5 w-5" />
+                      <span className="text-sm">Upload video</span>
+                    </label>
+                  )}
+                </div>
+
+                {/* Play When */}
+                <div className="rounded-xl border-2 bg-card p-6">
+                  <SectionLabel>Play When</SectionLabel>
+                  <p className="text-xs text-muted-foreground mb-3">
+                    Choose when the sound plays in the scorer timer.
+                  </p>
+                  <div className="space-y-2">
+                    {[
+                      { value: "end", label: "Match ends (0:00)", desc: "Plays once as the time-up alarm instead of the beeps." },
+                      { value: "loop", label: "During the match", desc: "Loops from the start while the timer runs; stops on pause and reset." },
+                    ].map((opt) => (
+                      <label
+                        key={opt.value}
+                        className={`flex cursor-pointer items-start gap-2.5 rounded-lg border p-3 ${
+                          c("scorer.timer.audioMode", "end") === opt.value
+                            ? "border-cyan-600 bg-cyan-50/50 dark:bg-cyan-950/20"
+                            : "border-input"
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="scorer-audio-mode"
+                          checked={c("scorer.timer.audioMode", "end") === opt.value}
+                          onChange={() => updateField("scorer.timer.audioMode", opt.value)}
+                          className="mt-0.5"
+                        />
+                        <span>
+                          <span className="block text-sm font-medium">{opt.label}</span>
+                          <span className="block text-xs text-muted-foreground">{opt.desc}</span>
+                        </span>
+                      </label>
+                    ))}
                   </div>
                 </div>
               </>

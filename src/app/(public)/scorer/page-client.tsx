@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useContent } from "@/lib/use-content";
 import {
   MATCH_SECONDS,
   MISSIONS,
@@ -294,6 +295,92 @@ export default function ScorerPageClient() {
   const resetScore = useCallback(() => setValues(initialState), []);
 
   const { ensureContext, beep, muted, setMuted } = useMatchSounds();
+  const { getContent } = useContent();
+
+  // Custom timer sound: audio extracted from a video uploaded in Admin > Pages > Scorer.
+  const audioUrl = getContent("scorer.timer.audio", "");
+  const audioMode = getContent("scorer.timer.audioMode", "end") === "loop" ? "loop" : "end";
+  const customBufRef = useRef<AudioBuffer | null>(null);
+  const customLoadRef = useRef<Promise<AudioBuffer | null> | null>(null);
+  const customSrcRef = useRef<AudioBufferSourceNode | null>(null);
+  const customGainRef = useRef<GainNode | null>(null);
+  const wantLoopRef = useRef(false);
+
+  const stopCustom = useCallback(() => {
+    wantLoopRef.current = false;
+    if (customSrcRef.current) {
+      try {
+        customSrcRef.current.stop();
+      } catch {
+        // already stopped
+      }
+      customSrcRef.current = null;
+    }
+  }, []);
+
+  const loadCustom = useCallback(() => {
+    if (!audioUrl) return Promise.resolve(null);
+    if (customBufRef.current) return Promise.resolve(customBufRef.current);
+    if (!customLoadRef.current) {
+      customLoadRef.current = (async () => {
+        const ctx = ensureContext();
+        if (!ctx) return null;
+        try {
+          const resp = await fetch(audioUrl);
+          if (!resp.ok) return null;
+          const buf = await ctx.decodeAudioData(await resp.arrayBuffer());
+          customBufRef.current = buf;
+          return buf;
+        } catch {
+          return null;
+        }
+      })();
+    }
+    return customLoadRef.current;
+  }, [audioUrl, ensureContext]);
+
+  const playCustom = useCallback(
+    (loop: boolean) => {
+      const ctx = ensureContext();
+      const buf = customBufRef.current;
+      if (!ctx || !buf) return;
+      if (customSrcRef.current) {
+        try {
+          customSrcRef.current.stop();
+        } catch {
+          // already stopped
+        }
+        customSrcRef.current = null;
+      }
+      try {
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.loop = loop;
+        const gain = ctx.createGain();
+        gain.gain.value = muted ? 0 : 0.85;
+        src.connect(gain);
+        gain.connect(ctx.destination);
+        src.start();
+        customSrcRef.current = src;
+        customGainRef.current = gain;
+      } catch {
+        // Audio is a nice-to-have; never break the timer over it.
+      }
+    },
+    [ensureContext, muted]
+  );
+
+  // Keep a playing custom sound in sync with the mute toggle.
+  useEffect(() => {
+    if (customGainRef.current) customGainRef.current.gain.value = muted ? 0 : 0.85;
+  }, [muted]);
+
+  // Reload if the admin uploads a different sound.
+  useEffect(() => {
+    stopCustom();
+    customBufRef.current = null;
+    customLoadRef.current = null;
+  }, [audioUrl, stopCustom]);
 
   const [remaining, setRemaining] = useState(MATCH_SECONDS);
   const [running, setRunning] = useState(false);
@@ -307,20 +394,33 @@ export default function ScorerPageClient() {
     lastSecondRef.current = remaining;
     beep(880, 180);
     setRunning(true);
-  }, [remaining, ensureContext, beep]);
+    if (audioUrl) {
+      if (audioMode === "loop") {
+        wantLoopRef.current = true;
+        void loadCustom().then((buf) => {
+          if (buf && wantLoopRef.current) playCustom(true);
+        });
+      } else {
+        // Pre-load so the sound is ready when the clock hits 0:00.
+        void loadCustom();
+      }
+    }
+  }, [remaining, ensureContext, beep, audioUrl, audioMode, loadCustom, playCustom]);
 
   const pauseTimer = useCallback(() => {
     const secs = Math.max(0, Math.ceil((endsAtRef.current - Date.now()) / 1000));
     setRemaining(secs);
     lastSecondRef.current = secs;
+    stopCustom();
     setRunning(false);
-  }, []);
+  }, [stopCustom]);
 
   const resetTimer = useCallback(() => {
     setRunning(false);
     setRemaining(MATCH_SECONDS);
     lastSecondRef.current = MATCH_SECONDS;
-  }, []);
+    stopCustom();
+  }, [stopCustom]);
 
   useEffect(() => {
     if (!running) return;
@@ -335,17 +435,22 @@ export default function ScorerPageClient() {
           beep(900 + (10 - secs) * 35, 90);
         }
         if (secs === 0) {
-          // Time up alarm.
-          beep(988, 180, 0.05);
-          beep(988, 180, 0.3);
-          beep(988, 420, 0.55);
+          // Time up: custom sound if it is set to play at the end, otherwise the alarm beeps.
+          stopCustom();
+          if (audioUrl && audioMode === "end" && customBufRef.current) {
+            playCustom(false);
+          } else {
+            beep(988, 180, 0.05);
+            beep(988, 180, 0.3);
+            beep(988, 420, 0.55);
+          }
           setRunning(false);
         }
       }
     };
     const id = window.setInterval(tick, 100);
     return () => window.clearInterval(id);
-  }, [running, beep]);
+  }, [running, beep, stopCustom, audioUrl, audioMode, playCustom]);
 
   const pct = (remaining / MATCH_SECONDS) * 100;
   const done = remaining === 0;
