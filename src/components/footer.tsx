@@ -15,12 +15,30 @@ export function Footer() {
   const sponsorLogo = getContent("site.sponsor.logo", "");
   const sponsorUrl = getContent("site.sponsor.url", "https://www.facebook.com/DNARacingWA/");
 
+  // Footer-only background video (Admin > Pages > Robot/Innovation → "Footer only").
+  const footerVideo = pathname.startsWith("/robot")
+    ? getContent("robot.hero.videoScope", "full") === "footer"
+      ? getContent("robot.hero.video", "")
+      : ""
+    : pathname.startsWith("/innovation-project")
+      ? getContent("innovation.hero.videoScope", "full") === "footer"
+        ? getContent("innovation.hero.video", "")
+        : ""
+      : "";
+
   if (pathname.startsWith("/planner")) return null;
 
   return (
     <footer className="relative border-t bg-muted/30">
+      {footerVideo && (
+        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
+          <video className="h-full w-full object-cover" src={footerVideo} autoPlay muted loop playsInline />
+          {/* Theme-colored wash so the footer's normal text stays readable over the video. */}
+          <div className="absolute inset-0 bg-background/70" />
+        </div>
+      )}
       <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-cyan-500/50 to-transparent" />
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div className="container relative mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <div className="flex flex-col items-center text-center mb-8">
           {logo ? (
             <img

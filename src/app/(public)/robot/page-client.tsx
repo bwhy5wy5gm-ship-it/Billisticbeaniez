@@ -23,6 +23,9 @@ export default function RobotPage() {
   const robotRotated = robotRotation === 90 || robotRotation === 270;
 
   const heroVideo = getContent("robot.hero.video", "");
+  // "footer" scope plays the video behind the footer only (see Footer component);
+  // anything else is the full-page background behind all content.
+  const fullBgVideo = heroVideo && getContent("robot.hero.videoScope", "full") !== "footer";
 
   const attachmentsRaw = getContent("robot.attachments", "");
   const attachments = useMemo<Attachment[]>(() => {
@@ -38,7 +41,7 @@ export default function RobotPage() {
   return (
     <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-16">
       {/* Full-page background video (uploaded from Admin > Pages > Robot) */}
-      {heroVideo && (
+      {fullBgVideo && (
         <div className="pointer-events-none fixed inset-0 -z-10" data-bg-video aria-hidden>
           <video className="h-full w-full object-cover" src={heroVideo} autoPlay muted loop playsInline />
           <div className="absolute inset-0 bg-black/45" />
@@ -54,10 +57,10 @@ export default function RobotPage() {
             <Bot className="h-4 w-4" />
             Robot
           </Badge>
-          <h1 className={`text-4xl md:text-5xl font-extrabold tracking-tight mb-6 ${heroVideo ? "text-white drop-shadow" : ""}`}>
+          <h1 className={`text-4xl md:text-5xl font-extrabold tracking-tight mb-6 ${fullBgVideo ? "text-white drop-shadow" : ""}`}>
             {getContent("robot.hero.title", "Meet Our Robot")}
           </h1>
-          <p className={`text-lg max-w-3xl mx-auto text-balance leading-relaxed ${heroVideo ? "text-white/90" : "text-muted-foreground"}`}>
+          <p className={`text-lg max-w-3xl mx-auto text-balance leading-relaxed ${fullBgVideo ? "text-white/90" : "text-muted-foreground"}`}>
             {getContent("robot.hero.desc", "The engineering marvel that brings our ideas to life on the competition field.")}
           </p>
         </div>

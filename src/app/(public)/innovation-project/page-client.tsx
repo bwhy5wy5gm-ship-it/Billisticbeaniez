@@ -27,11 +27,14 @@ export default function InnovationProjectPage() {
   const { getContent } = useContent();
 
   const heroVideo = getContent("innovation.hero.video", "");
+  // "footer" scope plays the video behind the footer only (see Footer component);
+  // anything else is the full-page background behind all content.
+  const fullBgVideo = heroVideo && getContent("innovation.hero.videoScope", "full") !== "footer";
 
   return (
     <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-16">
       {/* Full-page background video (uploaded from Admin > Pages > Innovation) */}
-      {heroVideo && (
+      {fullBgVideo && (
         <div className="pointer-events-none fixed inset-0 -z-10" data-bg-video aria-hidden>
           <video className="h-full w-full object-cover" src={heroVideo} autoPlay muted loop playsInline />
           <div className="absolute inset-0 bg-black/45" />
@@ -47,10 +50,10 @@ export default function InnovationProjectPage() {
             <Microscope className="h-3.5 w-3.5" />
             Innovation
           </Badge>
-          <h1 className={`text-4xl md:text-5xl font-bold mb-4 ${heroVideo ? "text-white drop-shadow" : ""}`}>
+          <h1 className={`text-4xl md:text-5xl font-bold mb-4 ${fullBgVideo ? "text-white drop-shadow" : ""}`}>
             {getContent("innovation.hero.title", "Innovation Project")}
           </h1>
-          <p className={`text-lg max-w-2xl mx-auto text-balance ${heroVideo ? "text-white/90" : "text-muted-foreground"}`}>
+          <p className={`text-lg max-w-2xl mx-auto text-balance ${fullBgVideo ? "text-white/90" : "text-muted-foreground"}`}>
             {getContent("innovation.hero.desc", "The research behind our experiment and why removing CO2 from ocean water matters for climate change.")}
           </p>
         </div>

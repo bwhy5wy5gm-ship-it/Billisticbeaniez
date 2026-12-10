@@ -77,6 +77,7 @@ const PAGES: { id: string; label: string; route: string; fields: Field[] }[] = [
       { key: "robot.hero.desc", label: "Hero Description", multiline: true },
       { key: "robot.hero.image", label: "Hero Image", type: "image" },
       { key: "robot.hero.video", label: "Hero Video", type: "video" },
+      { key: "robot.hero.videoScope", label: "Video Placement" },
       { key: "robot.image", label: "Robot Photo", type: "image" },
       { key: "robot.name.title", label: "Name Title" },
       { key: "robot.name.value", label: "Robot Name" },
@@ -98,6 +99,7 @@ const PAGES: { id: string; label: string; route: string; fields: Field[] }[] = [
       { key: "innovation.hero.desc", label: "Hero Description", multiline: true },
       { key: "innovation.hero.image", label: "Hero Image", type: "image" },
       { key: "innovation.hero.video", label: "Hero Video", type: "video" },
+      { key: "innovation.hero.videoScope", label: "Video Placement" },
       { key: "innovation.problem.title", label: "Problem Title" },
       { key: "innovation.problem.desc", label: "Problem Description", multiline: true },
       { key: "innovation.hypothesis.title", label: "Hypothesis Title" },
@@ -900,9 +902,39 @@ export default function PagesEditorPage() {
                 <div className="rounded-xl border-2 bg-card p-6">
                   <SectionLabel>Hero Background Video</SectionLabel>
                   <p className="text-xs text-muted-foreground mb-3">
-                    Optional. Plays on a loop behind the hero text with no sound. MP4 or WebM, up to 150 MB.
+                    Optional. Loops with no sound. Choose where it shows — the whole page (never behind the footer) or only the footer. MP4 or WebM, up to 150 MB.
                   </p>
                   <VideoUpload value={c("robot.hero.video", "")} onChange={(v) => updateField("robot.hero.video", v)} />
+                  <div className="mt-4">
+                    <label className="text-xs text-muted-foreground mb-2 block">Where the video shows</label>
+                    <div className="space-y-2">
+                      {[
+                        { value: "full", label: "Full screen background", desc: "Fills the whole page behind the content — never shows behind the footer." },
+                        { value: "footer", label: "Footer only", desc: "Plays only behind the footer at the bottom of the page." },
+                      ].map((opt) => (
+                        <label
+                          key={opt.value}
+                          className={`flex cursor-pointer items-start gap-2.5 rounded-lg border p-3 ${
+                            c("robot.hero.videoScope", "full") === opt.value
+                              ? "border-cyan-600 bg-cyan-50/50 dark:bg-cyan-950/20"
+                              : "border-input"
+                          }`}
+                        >
+                          <input
+                            type="radio"
+                            name="robot-video-scope"
+                            checked={c("robot.hero.videoScope", "full") === opt.value}
+                            onChange={() => updateField("robot.hero.videoScope", opt.value)}
+                            className="mt-0.5"
+                          />
+                          <span>
+                            <span className="block text-sm font-medium">{opt.label}</span>
+                            <span className="block text-xs text-muted-foreground">{opt.desc}</span>
+                          </span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
                 </div>
 
                 {/* Robot Photo */}
@@ -982,23 +1014,53 @@ export default function PagesEditorPage() {
                 <div className="rounded-xl border-2 bg-card p-6">
                   <SectionLabel>Hero Background Video</SectionLabel>
                   <p className="text-xs text-muted-foreground mb-3">
-                    Optional. Plays on a loop behind the hero text with no sound. MP4 or WebM, up to 150 MB.
+                    Optional. Loops with no sound. Choose where it shows — the whole page (never behind the footer) or only the footer. MP4 or WebM, up to 150 MB.
                   </p>
                   <VideoUpload value={c("innovation.hero.video", "")} onChange={(v) => updateField("innovation.hero.video", v)} />
+                  <div className="mt-4">
+                    <label className="text-xs text-muted-foreground mb-2 block">Where the video shows</label>
+                    <div className="space-y-2">
+                      {[
+                        { value: "full", label: "Full screen background", desc: "Fills the whole page behind the content — never shows behind the footer." },
+                        { value: "footer", label: "Footer only", desc: "Plays only behind the footer at the bottom of the page." },
+                      ].map((opt) => (
+                        <label
+                          key={opt.value}
+                          className={`flex cursor-pointer items-start gap-2.5 rounded-lg border p-3 ${
+                            c("innovation.hero.videoScope", "full") === opt.value
+                              ? "border-cyan-600 bg-cyan-50/50 dark:bg-cyan-950/20"
+                              : "border-input"
+                          }`}
+                        >
+                          <input
+                            type="radio"
+                            name="innovation-video-scope"
+                            checked={c("innovation.hero.videoScope", "full") === opt.value}
+                            onChange={() => updateField("innovation.hero.videoScope", opt.value)}
+                            className="mt-0.5"
+                          />
+                          <span>
+                            <span className="block text-sm font-medium">{opt.label}</span>
+                            <span className="block text-xs text-muted-foreground">{opt.desc}</span>
+                          </span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
                 </div>
 
-                {/* Content Sections */}
+                {/* Content Sections (key-based — indexes shifted when Hero Video was added) */}
                 {[
-                  { titleIdx: 3, descIdx: 4, color: "bg-red-50 dark:bg-red-950/20 text-red-500" },
-                  { titleIdx: 5, descIdx: 6, color: "bg-amber-50 dark:bg-amber-950/20 text-amber-500" },
-                  { titleIdx: 7, descIdx: 8, color: "bg-emerald-50 dark:bg-emerald-950/20 text-emerald-500" },
-                  { titleIdx: 9, descIdx: 10, color: "bg-blue-50 dark:bg-blue-950/20 text-blue-500" },
+                  { titleKey: "innovation.problem.title", descKey: "innovation.problem.desc", color: "bg-red-50 dark:bg-red-950/20 text-red-500" },
+                  { titleKey: "innovation.hypothesis.title", descKey: "innovation.hypothesis.desc", color: "bg-amber-50 dark:bg-amber-950/20 text-amber-500" },
+                  { titleKey: "innovation.solution.title", descKey: "innovation.solution.desc", color: "bg-emerald-50 dark:bg-emerald-950/20 text-emerald-500" },
+                  { titleKey: "innovation.science.title", descKey: "innovation.science.desc", color: "bg-blue-50 dark:bg-blue-950/20 text-blue-500" },
                 ].map((section, i) => (
                   <div key={i} className="rounded-xl border-2 bg-card p-6">
                     <SectionLabel>{["Problem", "Hypothesis", "Solution", "Science"][i]}</SectionLabel>
-                    <InlineEdit field={pageConfig.fields[section.titleIdx]} value={c(pageConfig.fields[section.titleIdx].key, "")} onChange={(v) => updateField(pageConfig.fields[section.titleIdx].key, v)} />
+                    <InlineEdit field={fk(section.titleKey)} value={c(section.titleKey, "")} onChange={(v) => updateField(section.titleKey, v)} />
                     <div className="mt-2">
-                      <InlineEdit field={pageConfig.fields[section.descIdx]} value={c(pageConfig.fields[section.descIdx].key, "")} onChange={(v) => updateField(pageConfig.fields[section.descIdx].key, v)} />
+                      <InlineEdit field={fk(section.descKey)} value={c(section.descKey, "")} onChange={(v) => updateField(section.descKey, v)} />
                     </div>
                   </div>
                 ))}
