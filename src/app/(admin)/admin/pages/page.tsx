@@ -460,6 +460,7 @@ export default function PagesEditorPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   useEffect(() => {
     if (status === "unauthenticated") router.push("/login");
@@ -518,16 +519,31 @@ export default function PagesEditorPage() {
   async function saveAll() {
     setSaving(true);
     setSaved(false);
+    setSaveError(null);
     try {
       const changed = pageConfig.fields.filter((f) => (content[f.key] || "") !== (original[f.key] || ""));
       await Promise.all(
-        changed.map((f) =>
-          fetch("/api/admin/content", {
+        changed.map(async (f) => {
+          const res = await fetch("/api/admin/content", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ key: f.key, value: content[f.key] || "" }),
-          })
-        )
+          });
+          let data: { error?: string } = {};
+          try {
+            data = await res.json();
+          } catch {
+            // Non-JSON error body.
+          }
+          // Never treat a rejected write as saved (e.g. an expired session
+          // returning 401 used to show "Saved" while nothing persisted).
+          if (!res.ok || data.error) {
+            if (res.status === 401) {
+              throw new Error("your session expired — log in again, then retry");
+            }
+            throw new Error(data.error || `${f.label} failed to save (HTTP ${res.status})`);
+          }
+        })
       );
       setOriginal((prev) => {
         const next = { ...prev };
@@ -537,7 +553,9 @@ export default function PagesEditorPage() {
       invalidateContent();
       setSaved(true);
       setTimeout(() => setSaved(false), 2000);
-    } catch {} finally {
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : String(err));
+    } finally {
       setSaving(false);
     }
   }
@@ -558,6 +576,7 @@ export default function PagesEditorPage() {
           <div className="flex items-center gap-2">
             {hasChanges && !saved && <span className="text-xs text-orange-500">Unsaved changes</span>}
             {saved && <span className="text-xs text-green-500 flex items-center gap-1"><CheckCircle className="h-3 w-3" /> Saved</span>}
+            {saveError && <span className="text-xs text-red-500 max-w-56 truncate" title={saveError}>Save failed: {saveError}</span>}
             <a href={pageConfig.route} target="_blank" rel="noopener noreferrer">
               <Button size="sm" variant="outline" className="gap-1.5 h-8">
                 <Eye className="h-3.5 w-3.5" /> View Live
@@ -1145,8 +1164,8 @@ export default function PagesEditorPage() {
                   </p>
                   <div className="space-y-2">
                     {[
-                      { value: "end", label: "Match ends (0:00)", desc: "Starts when the clock hits 0:00 and stops after 5 seconds." },
-                      { value: "loop", label: "During the match", desc: "Loops from the start while the timer runs; keeps playing 5 seconds past 0:00; stops on pause and reset." },
+                      { value: "end", label: "Match ends (0:00)", desc: "Starts when the clock hits 0:00 and stops after 3 seconds." },
+                      { value: "loop", label: "During the match", desc: "Loops from the start while the timer runs; keeps playing 3 seconds past 0:00; stops on pause and reset." },
                     ].map((opt) => (
                       <label
                         key={opt.value}

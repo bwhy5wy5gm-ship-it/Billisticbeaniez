@@ -407,7 +407,7 @@ export default function ScorerPageClient() {
       if (secs !== lastSecondRef.current) {
         lastSecondRef.current = secs;
         if (secs === 0) {
-          // Time up: no beeps — the uploaded sound keeps playing for 5 more
+          // Time up: no beeps — the uploaded sound keeps playing for 3 more
           // seconds (started at 0:00 in "end" mode, already running in "loop"
           // mode), then stops.
           wantLoopRef.current = false; // a still-loading sound must not start late.
@@ -419,7 +419,7 @@ export default function ScorerPageClient() {
             endGraceRef.current = window.setTimeout(() => {
               endGraceRef.current = null;
               stopCustom();
-            }, 5000);
+            }, 3000);
           }
           setRunning(false);
         }

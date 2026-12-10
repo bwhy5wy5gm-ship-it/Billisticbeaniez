@@ -6,7 +6,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
 
   const staticPages: MetadataRoute.Sitemap = [
-    { url: `${base}/`, lastModified: now },
+    // Next normalizes the homepage canonical to origin form (no trailing
+    // slash) — keep the sitemap byte-identical to the canonical.
+    { url: `${base}`, lastModified: now },
     { url: `${base}/robot`, lastModified: now },
     { url: `${base}/innovation-project`, lastModified: now },
     { url: `${base}/core-values`, lastModified: now },
