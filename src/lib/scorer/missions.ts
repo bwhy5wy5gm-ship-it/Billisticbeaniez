@@ -27,7 +27,7 @@ export interface ScorerMission {
   excludedFromTotal?: boolean;
 }
 
-export const MATCH_SECONDS = 150; // 2:30
+export const MATCH_SECONDS = 155; // 2:35 — 5s audio lead-in, then 2:30 of match time
 
 // Precision tokens left on the field: 0,1,2,3,4,5,6 -> points
 export const PRECISION_POINTS = [0, 10, 15, 25, 35, 50, 50];

@@ -392,12 +392,22 @@ export default function PagesEditorPage() {
       const fd = new FormData();
       fd.append("file", audio);
       const res = await fetch("/api/upload", { method: "POST", body: fd });
-      const data = await res.json();
-      if (!data.url) throw new Error(data.error || "Upload failed");
+      let data: { url?: string; error?: string } = {};
+      try {
+        data = await res.json();
+      } catch {
+        // Non-JSON error body (e.g. a proxy's plain-text 413 page).
+      }
+      if (!res.ok || !data.url) {
+        if (res.status === 413) {
+          throw new Error("the sound was too large for the server — try a shorter video");
+        }
+        throw new Error(data.error || `upload failed (HTTP ${res.status})`);
+      }
       updateField("scorer.timer.audio", data.url);
       setSoundStatus("Done — press Save to apply it to the timer.");
     } catch (err) {
-      setSoundStatus(`Error: ${err instanceof Error ? err.message : String(err)}. Try an mp4 or webm video.`);
+      setSoundStatus(`Error: ${err instanceof Error ? err.message : String(err)}.`);
     }
   }
 
@@ -959,7 +969,8 @@ export default function PagesEditorPage() {
                   <SectionLabel>Timer Sound</SectionLabel>
                   <p className="text-xs text-muted-foreground mb-3">
                     Upload a video file (mp4 or webm). Its audio is extracted automatically and plays
-                    in the Practice Game Scorer timer. Long audio is trimmed to 3 minutes.
+                    in the Practice Game Scorer timer. Long audio is trimmed to 3 minutes and
+                    sized to fit upload limits.
                   </p>
                   {soundStatus && (
                     <p

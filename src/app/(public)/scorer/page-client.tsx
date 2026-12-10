@@ -481,7 +481,7 @@ export default function ScorerPageClient() {
           <h1 className="text-3xl font-bold md:text-4xl">Practice Game Scorer</h1>
           <p className="mx-auto mt-2 max-w-xl text-balance text-sm text-muted-foreground sm:text-base">
             Score a practice run of the BioGlow robot game — tick off each mission as you go, with a
-            2:30 match timer and sound cues.
+            2:35 match timer and sound cues.
           </p>
         </div>
 
