@@ -1164,8 +1164,8 @@ export default function PagesEditorPage() {
                   </p>
                   <div className="space-y-2">
                     {[
-                      { value: "end", label: "Match ends (0:00)", desc: "Starts when the clock hits 0:00 and stops after 3 seconds." },
-                      { value: "loop", label: "During the match", desc: "Loops from the start while the timer runs; keeps playing 3 seconds past 0:00; stops on pause and reset." },
+                      { value: "end", label: "Match ends (0:00)", desc: "Starts when the clock hits 0:00 and stops after 1 second." },
+                      { value: "loop", label: "During the match", desc: "Loops from the start while the timer runs; keeps playing 1 second past 0:00; stops on pause and reset." },
                     ].map((opt) => (
                       <label
                         key={opt.value}
