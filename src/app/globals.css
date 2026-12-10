@@ -187,6 +187,15 @@
   }
 }
 
+/* Full-page background video pages (Robot / Innovation): the video layer sits
+   behind all content, so the footer's translucent bg-muted/30 would let the
+   video bleed through the links. Give the footer the exact same color it has
+   on normal pages (muted/30 composited over the page background), but opaque.
+   Unlayered on purpose so it wins over the Tailwind utility. */
+body:has([data-bg-video]) footer {
+  background-color: color-mix(in oklab, var(--color-muted) 30%, var(--background));
+}
+
 @keyframes animIn {
   from { opacity: 0; transform: translateY(16px); }
   to { opacity: 1; transform: translateY(0); }

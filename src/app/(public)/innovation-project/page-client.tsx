@@ -32,7 +32,7 @@ export default function InnovationProjectPage() {
     <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-16">
       {/* Full-page background video (uploaded from Admin > Pages > Innovation) */}
       {heroVideo && (
-        <div className="pointer-events-none fixed inset-0 -z-10" aria-hidden>
+        <div className="pointer-events-none fixed inset-0 -z-10" data-bg-video aria-hidden>
           <video className="h-full w-full object-cover" src={heroVideo} autoPlay muted loop playsInline />
           <div className="absolute inset-0 bg-black/45" />
         </div>
