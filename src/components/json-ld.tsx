@@ -1,15 +1,12 @@
-"use client";
-
-import { useEffect } from "react";
-
+// Server-rendered JSON-LD ( crawlers see it in the initial HTML, no JS needed).
 const organizationJsonLd = {
   "@context": "https://schema.org",
   "@type": "Organization",
   name: "Billistic Beaniez",
-  url: "https://billisticbeaniez.com",
+  url: "https://www.billisticbeaniez.com",
   description:
     "Billistic Beaniez (Team 3818) is a FIRST LEGO League robotics team from Perth, Western Australia. 2025 Innovation Award winners at Forrestfield Regional and 2nd Place Innovation Award at Nationals West.",
-  logo: "https://billisticbeaniez.com/og-image.svg",
+  logo: "https://www.billisticbeaniez.com/og-image.png",
   sameAs: [],
   foundingDate: "2025",
   location: {
@@ -23,7 +20,7 @@ const websiteJsonLd = {
   "@context": "https://schema.org",
   "@type": "WebSite",
   name: "Billistic Beaniez",
-  url: "https://billisticbeaniez.com",
+  url: "https://www.billisticbeaniez.com",
   description:
     "Billistic Beaniez (Team 3818) is a FIRST LEGO League robotics team from Perth, WA. Explore our robot, Innovation Project, and FLL journey.",
   publisher: {
@@ -32,25 +29,24 @@ const websiteJsonLd = {
   },
 };
 
+/** Serialize safely for an inline <script> tag (escape "<" so "</script>" can't break out). */
+function jsonLdScript(data: object): string {
+  return JSON.stringify(data).replace(/</g, "\\u003c");
+}
+
 export function JsonLd() {
-  useEffect(() => {
-    const s1 = document.createElement("script");
-    s1.type = "application/ld+json";
-    s1.id = "organization-jsonld";
-    s1.textContent = JSON.stringify(organizationJsonLd);
-    document.head.appendChild(s1);
-
-    const s2 = document.createElement("script");
-    s2.type = "application/ld+json";
-    s2.id = "website-jsonld";
-    s2.textContent = JSON.stringify(websiteJsonLd);
-    document.head.appendChild(s2);
-
-    return () => {
-      s1.remove();
-      s2.remove();
-    };
-  }, []);
-
-  return null;
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        id="organization-jsonld"
+        dangerouslySetInnerHTML={{ __html: jsonLdScript(organizationJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        id="website-jsonld"
+        dangerouslySetInnerHTML={{ __html: jsonLdScript(websiteJsonLd) }}
+      />
+    </>
+  );
 }

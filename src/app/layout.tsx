@@ -31,7 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const favicon = await getFavicon();
 
   return {
-    metadataBase: new URL("https://billisticbeaniez.com"),
+    metadataBase: new URL("https://www.billisticbeaniez.com"),
     title: {
       default: "Billistic Beaniez | FIRST LEGO League Robotics Team",
       template: "%s | Billistic Beaniez",
@@ -61,14 +61,14 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: {
       type: "website",
       locale: "en_US",
-      url: "https://billisticbeaniez.com",
+      url: "https://www.billisticbeaniez.com",
       siteName: "Billistic Beaniez",
       title: "Billistic Beaniez | FIRST LEGO League Robotics Team",
       description:
         "Billistic Beaniez (Team 3818) is a FIRST LEGO League robotics team from Perth, WA. 2025 Innovation Award winners. Explore our robot, project, and journey.",
       images: [
         {
-          url: "/og-image.svg",
+          url: "/og-image.png",
           width: 1200,
           height: 630,
           alt: "Billistic Beaniez, FIRST LEGO League Robotics Team",
@@ -80,7 +80,7 @@ export async function generateMetadata(): Promise<Metadata> {
       title: "Billistic Beaniez | FIRST LEGO League Robotics Team",
       description:
         "Billistic Beaniez (Team 3818) is a FIRST LEGO League robotics team from Perth, WA. 2025 Innovation Award winners. Explore our robot, project, and journey.",
-      images: ["/og-image.svg"],
+      images: ["/og-image.png"],
     },
     robots: {
       index: true,
@@ -109,7 +109,6 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <link rel="icon" href="/favicon.png" type="image/png" />
         <link rel="apple-touch-icon" href="/favicon.png" />
-        <link rel="canonical" href="https://billisticbeaniez.com/" />
         <meta name="theme-color" content="#0891b2" />
         <link rel="preconnect" href="https://eemruvvaeemlcbgyjwnh.supabase.co" />
       </head>

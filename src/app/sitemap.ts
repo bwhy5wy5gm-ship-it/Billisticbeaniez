@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { createClient } from "@supabase/supabase-js";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const base = "https://billisticbeaniez.com";
+  const base = "https://www.billisticbeaniez.com";
   const now = new Date();
 
   const staticPages: MetadataRoute.Sitemap = [
@@ -23,6 +23,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/photo-log/competition`, lastModified: now },
     { url: `${base}/planner`, lastModified: now },
     { url: `${base}/planner/downloads`, lastModified: now },
+    { url: `${base}/scorer`, lastModified: now },
   ];
 
   const dynamicPages: MetadataRoute.Sitemap = [];

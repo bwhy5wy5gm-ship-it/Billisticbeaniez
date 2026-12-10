@@ -9,6 +9,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/admin/", "/api/"],
       },
     ],
-    sitemap: "https://billisticbeaniez.com/sitemap.xml",
+    sitemap: "https://www.billisticbeaniez.com/sitemap.xml",
   };
 }
