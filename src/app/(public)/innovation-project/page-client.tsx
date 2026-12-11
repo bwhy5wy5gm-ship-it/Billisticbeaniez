@@ -27,9 +27,12 @@ export default function InnovationProjectPage() {
   const { getContent } = useContent();
 
   const heroVideo = getContent("innovation.hero.video", "");
-  // "footer" scope plays the video behind the footer only (see Footer component);
-  // anything else is the full-page background behind all content.
-  const fullBgVideo = heroVideo && getContent("innovation.hero.videoScope", "full") !== "footer";
+  // Placement: "top" = behind the page title (original style), "full" = whole-page
+  // background behind all content, "footer" = behind the footer only (Footer component).
+  const videoScope = getContent("innovation.hero.videoScope", "top");
+  const topVideo = !!heroVideo && videoScope === "top";
+  const fullBgVideo = !!heroVideo && videoScope === "full";
+  const titleOnVideo = topVideo || fullBgVideo;
 
   return (
     <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-16">
@@ -41,21 +44,37 @@ export default function InnovationProjectPage() {
         </div>
       )}
       <div className="max-w-5xl mx-auto">
-        {/* Header */}
-        <div className="text-center mb-16">
-          <Badge
-            variant="secondary"
-            className="mb-4 gap-1.5 px-4 py-1.5 border border-purple-200/60 dark:border-purple-800/60 bg-purple-50 dark:bg-purple-950/30 text-purple-700 dark:text-purple-300"
-          >
-            <Microscope className="h-3.5 w-3.5" />
-            Innovation
-          </Badge>
-          <h1 className={`text-4xl md:text-5xl font-bold mb-4 ${fullBgVideo ? "text-white drop-shadow" : ""}`}>
-            {getContent("innovation.hero.title", "Innovation Project")}
-          </h1>
-          <p className={`text-lg max-w-2xl mx-auto text-balance ${fullBgVideo ? "text-white/90" : "text-muted-foreground"}`}>
-            {getContent("innovation.hero.desc", "The research behind our experiment and why removing CO2 from ocean water matters for climate change.")}
-          </p>
+        {/* Header (with optional background video behind the title) */}
+        <div className={`text-center mb-16 ${topVideo ? "relative overflow-hidden rounded-2xl border border-purple-200/60 dark:border-purple-800/60" : ""}`}>
+          {topVideo && (
+            <>
+              <video
+                className="absolute inset-0 h-full w-full object-cover"
+                src={heroVideo}
+                autoPlay
+                muted
+                loop
+                playsInline
+                aria-hidden
+              />
+              <div className="absolute inset-0 bg-black/45" />
+            </>
+          )}
+          <div className={topVideo ? "relative px-6 py-16" : ""}>
+            <Badge
+              variant="secondary"
+              className="mb-4 gap-1.5 px-4 py-1.5 border border-purple-200/60 dark:border-purple-800/60 bg-purple-50 dark:bg-purple-950/30 text-purple-700 dark:text-purple-300"
+            >
+              <Microscope className="h-3.5 w-3.5" />
+              Innovation
+            </Badge>
+            <h1 className={`text-4xl md:text-5xl font-bold mb-4 ${titleOnVideo ? "text-white drop-shadow" : ""}`}>
+              {getContent("innovation.hero.title", "Innovation Project")}
+            </h1>
+            <p className={`text-lg max-w-2xl mx-auto text-balance ${titleOnVideo ? "text-white/90" : "text-muted-foreground"}`}>
+              {getContent("innovation.hero.desc", "The research behind our experiment and why removing CO2 from ocean water matters for climate change.")}
+            </p>
+          </div>
         </div>
 
         {/* Hero image (uploaded from Admin > Pages > Innovation) */}

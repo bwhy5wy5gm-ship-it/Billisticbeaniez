@@ -23,9 +23,12 @@ export default function RobotPage() {
   const robotRotated = robotRotation === 90 || robotRotation === 270;
 
   const heroVideo = getContent("robot.hero.video", "");
-  // "footer" scope plays the video behind the footer only (see Footer component);
-  // anything else is the full-page background behind all content.
-  const fullBgVideo = heroVideo && getContent("robot.hero.videoScope", "full") !== "footer";
+  // Placement: "top" = behind the page title (original style), "full" = whole-page
+  // background behind all content, "footer" = behind the footer only (Footer component).
+  const videoScope = getContent("robot.hero.videoScope", "top");
+  const topVideo = !!heroVideo && videoScope === "top";
+  const fullBgVideo = !!heroVideo && videoScope === "full";
+  const titleOnVideo = topVideo || fullBgVideo;
 
   const attachmentsRaw = getContent("robot.attachments", "");
   const attachments = useMemo<Attachment[]>(() => {
@@ -48,21 +51,37 @@ export default function RobotPage() {
         </div>
       )}
       <div className="max-w-6xl mx-auto">
-        {/* Hero */}
-        <div className="text-center mb-16">
-          <Badge
-            variant="secondary"
-            className="mb-6 gap-1.5 px-5 py-2 border border-cyan-200/60 dark:border-cyan-800/60 bg-cyan-50 dark:bg-cyan-950/30 text-cyan-700 dark:text-cyan-300 text-sm"
-          >
-            <Bot className="h-4 w-4" />
-            Robot
-          </Badge>
-          <h1 className={`text-4xl md:text-5xl font-extrabold tracking-tight mb-6 ${fullBgVideo ? "text-white drop-shadow" : ""}`}>
-            {getContent("robot.hero.title", "Meet Our Robot")}
-          </h1>
-          <p className={`text-lg max-w-3xl mx-auto text-balance leading-relaxed ${fullBgVideo ? "text-white/90" : "text-muted-foreground"}`}>
-            {getContent("robot.hero.desc", "The engineering marvel that brings our ideas to life on the competition field.")}
-          </p>
+        {/* Hero (with optional background video behind the title) */}
+        <div className={`text-center mb-16 ${topVideo ? "relative overflow-hidden rounded-2xl border border-cyan-200/60 dark:border-cyan-800/60" : ""}`}>
+          {topVideo && (
+            <>
+              <video
+                className="absolute inset-0 h-full w-full object-cover"
+                src={heroVideo}
+                autoPlay
+                muted
+                loop
+                playsInline
+                aria-hidden
+              />
+              <div className="absolute inset-0 bg-black/45" />
+            </>
+          )}
+          <div className={topVideo ? "relative px-6 py-16" : ""}>
+            <Badge
+              variant="secondary"
+              className="mb-6 gap-1.5 px-5 py-2 border border-cyan-200/60 dark:border-cyan-800/60 bg-cyan-50 dark:bg-cyan-950/30 text-cyan-700 dark:text-cyan-300 text-sm"
+            >
+              <Bot className="h-4 w-4" />
+              Robot
+            </Badge>
+            <h1 className={`text-4xl md:text-5xl font-extrabold tracking-tight mb-6 ${titleOnVideo ? "text-white drop-shadow" : ""}`}>
+              {getContent("robot.hero.title", "Meet Our Robot")}
+            </h1>
+            <p className={`text-lg max-w-3xl mx-auto text-balance leading-relaxed ${titleOnVideo ? "text-white/90" : "text-muted-foreground"}`}>
+              {getContent("robot.hero.desc", "The engineering marvel that brings our ideas to life on the competition field.")}
+            </p>
+          </div>
         </div>
 
         {/* Robot Photo */}

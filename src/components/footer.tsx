@@ -17,11 +17,11 @@ export function Footer() {
 
   // Footer-only background video (Admin > Pages > Robot/Innovation → "Footer only").
   const footerVideo = pathname.startsWith("/robot")
-    ? getContent("robot.hero.videoScope", "full") === "footer"
+    ? getContent("robot.hero.videoScope", "top") === "footer"
       ? getContent("robot.hero.video", "")
       : ""
     : pathname.startsWith("/innovation-project")
-      ? getContent("innovation.hero.videoScope", "full") === "footer"
+      ? getContent("innovation.hero.videoScope", "top") === "footer"
         ? getContent("innovation.hero.video", "")
         : ""
       : "";

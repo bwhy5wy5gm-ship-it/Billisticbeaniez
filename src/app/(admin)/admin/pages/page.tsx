@@ -909,13 +909,14 @@ export default function PagesEditorPage() {
                     <label className="text-xs text-muted-foreground mb-2 block">Where the video shows</label>
                     <div className="space-y-2">
                       {[
+                        { value: "top", label: "Top — behind the page title", desc: "Plays behind the title text at the top of the page (the original style)." },
                         { value: "full", label: "Full screen background", desc: "Fills the whole page behind the content — never shows behind the footer." },
                         { value: "footer", label: "Footer only", desc: "Plays only behind the footer at the bottom of the page." },
                       ].map((opt) => (
                         <label
                           key={opt.value}
                           className={`flex cursor-pointer items-start gap-2.5 rounded-lg border p-3 ${
-                            c("robot.hero.videoScope", "full") === opt.value
+                            c("robot.hero.videoScope", "top") === opt.value
                               ? "border-cyan-600 bg-cyan-50/50 dark:bg-cyan-950/20"
                               : "border-input"
                           }`}
@@ -923,7 +924,7 @@ export default function PagesEditorPage() {
                           <input
                             type="radio"
                             name="robot-video-scope"
-                            checked={c("robot.hero.videoScope", "full") === opt.value}
+                            checked={c("robot.hero.videoScope", "top") === opt.value}
                             onChange={() => updateField("robot.hero.videoScope", opt.value)}
                             className="mt-0.5"
                           />
@@ -1021,13 +1022,14 @@ export default function PagesEditorPage() {
                     <label className="text-xs text-muted-foreground mb-2 block">Where the video shows</label>
                     <div className="space-y-2">
                       {[
+                        { value: "top", label: "Top — behind the page title", desc: "Plays behind the title text at the top of the page (the original style)." },
                         { value: "full", label: "Full screen background", desc: "Fills the whole page behind the content — never shows behind the footer." },
                         { value: "footer", label: "Footer only", desc: "Plays only behind the footer at the bottom of the page." },
                       ].map((opt) => (
                         <label
                           key={opt.value}
                           className={`flex cursor-pointer items-start gap-2.5 rounded-lg border p-3 ${
-                            c("innovation.hero.videoScope", "full") === opt.value
+                            c("innovation.hero.videoScope", "top") === opt.value
                               ? "border-cyan-600 bg-cyan-50/50 dark:bg-cyan-950/20"
                               : "border-input"
                           }`}
@@ -1035,7 +1037,7 @@ export default function PagesEditorPage() {
                           <input
                             type="radio"
                             name="innovation-video-scope"
-                            checked={c("innovation.hero.videoScope", "full") === opt.value}
+                            checked={c("innovation.hero.videoScope", "top") === opt.value}
                             onChange={() => updateField("innovation.hero.videoScope", opt.value)}
                             className="mt-0.5"
                           />
