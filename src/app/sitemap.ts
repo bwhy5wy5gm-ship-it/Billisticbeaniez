@@ -26,9 +26,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/planner`, lastModified: now },
     { url: `${base}/planner/downloads`, lastModified: now },
     { url: `${base}/scorer`, lastModified: now },
+    { url: `${base}/docs`, lastModified: now },
+    { url: `${base}/dashboard`, lastModified: now },
+    { url: `${base}/experiment-design`, lastModified: now },
   ];
 
   const dynamicPages: MetadataRoute.Sitemap = [];
+
+  // Photo detail URLs are linked from their category pages
+  // (/photo-log/{group}/{id}); only ungrouped photos live at the root URL.
+  const categoryGroups = new Set(["robot", "innovation", "team", "core-values", "competition"]);
 
   try {
     const url = process.env.SUPABASE_URL;
@@ -38,20 +45,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
       const { data: photos } = await sb
         .from("PhotoLog")
-        .select("id, createdAt")
+        .select("id, group, createdAt")
         .order("createdAt", { ascending: false });
 
       if (photos) {
         for (const photo of photos) {
+          const path =
+            photo.group && categoryGroups.has(photo.group)
+              ? `/photo-log/${photo.group}/${photo.id}`
+              : `/photo-log/${photo.id}`;
           dynamicPages.push({
-            url: `${base}/photo-log/${photo.id}`,
+            url: `${base}${path}`,
             lastModified: new Date(photo.createdAt),
           });
         }
       }
 
+      // Project updates live in the ProjectUpdate table (see lib/prisma.ts).
       const { data: updates } = await sb
-        .from("Update")
+        .from("ProjectUpdate")
         .select("id, createdAt")
         .order("createdAt", { ascending: false });
 

@@ -63,9 +63,8 @@ export async function generateMetadata(): Promise<Metadata> {
       locale: "en_US",
       url: "https://www.billisticbeaniez.com",
       siteName: "Billistic Beaniez",
-      title: "Billistic Beaniez | FIRST LEGO League Robotics Team",
-      description:
-        "Billistic Beaniez (Team 3818) is a FIRST LEGO League robotics team from Perth, WA. 2025 Innovation Award winners. Explore our robot, project, and journey.",
+      // No explicit title/description: Next inherits each page's own resolved
+      // title + description so every page gets a unique og:title/og:description.
       images: [
         {
           url: "/og-image.png",
@@ -77,10 +76,7 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     twitter: {
       card: "summary_large_image",
-      title: "Billistic Beaniez | FIRST LEGO League Robotics Team",
-      description:
-        "Billistic Beaniez (Team 3818) is a FIRST LEGO League robotics team from Perth, WA. 2025 Innovation Award winners. Explore our robot, project, and journey.",
-      images: ["/og-image.png"],
+      // title/description/images inherit from openGraph → per-page values.
     },
     robots: {
       index: true,
