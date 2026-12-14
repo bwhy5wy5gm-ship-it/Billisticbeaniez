@@ -25,7 +25,8 @@ export default function RobotPage() {
   const heroVideo = getContent("robot.hero.video", "");
   // Placement: "top" = behind the page title (original style), "full" = whole-page
   // background behind all content, "footer" = behind the footer only (Footer component).
-  const videoScope = getContent("robot.hero.videoScope", "top");
+  // An empty DB value must fall back to the default — mergeContent lets "" overwrite defaults.
+  const videoScope = getContent("robot.hero.videoScope", "top") || "top";
   const topVideo = !!heroVideo && videoScope === "top";
   const fullBgVideo = !!heroVideo && videoScope === "full";
   const titleOnVideo = topVideo || fullBgVideo;

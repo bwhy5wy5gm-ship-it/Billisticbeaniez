@@ -29,7 +29,8 @@ export default function InnovationProjectPage() {
   const heroVideo = getContent("innovation.hero.video", "");
   // Placement: "top" = behind the page title (original style), "full" = whole-page
   // background behind all content, "footer" = behind the footer only (Footer component).
-  const videoScope = getContent("innovation.hero.videoScope", "top");
+  // An empty DB value must fall back to the default — mergeContent lets "" overwrite defaults.
+  const videoScope = getContent("innovation.hero.videoScope", "top") || "top";
   const topVideo = !!heroVideo && videoScope === "top";
   const fullBgVideo = !!heroVideo && videoScope === "full";
   const titleOnVideo = topVideo || fullBgVideo;
