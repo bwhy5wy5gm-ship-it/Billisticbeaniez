@@ -91,7 +91,7 @@ export default function RobotPage() {
             <div className="flex items-center justify-center p-4 sm:p-6">
               <img
                 src={robotImage}
-                alt="Billistic Beaniez robot, top view"
+                alt="Billistic Bot robot, top view"
                 className={`object-contain rounded-xl ${
             robotRotated
               ? "max-h-[440px] w-auto max-w-full"
@@ -114,10 +114,10 @@ export default function RobotPage() {
             </div>
             <div className="p-8 rounded-2xl bg-gradient-to-br from-cyan-50/80 to-cyan-100/50 dark:from-cyan-950/30 dark:to-cyan-900/20 border border-cyan-100 dark:border-cyan-900/30 text-center shadow-inner">
               <p className="text-4xl font-extrabold text-cyan-600 dark:text-cyan-400 mb-4">
-                {getContent("robot.name.value", "Tide Turner")}
+                {getContent("robot.name.value", "Billistic Bot")}
               </p>
               <p className="text-muted-foreground leading-relaxed max-w-2xl mx-auto">
-                {getContent("robot.name.desc", "Inspired by our ocean science theme, Tide Turner represents our mission to turn the tide on climate change through innovative robotics and engineering.")}
+                {getContent("robot.name.desc", "Inspired by our ocean science theme, Billistic Bot represents our mission to turn the tide on climate change through innovative robotics and engineering.")}
               </p>
             </div>
           </CardContent>
@@ -134,7 +134,7 @@ export default function RobotPage() {
             </div>
             <div className="space-y-4 text-muted-foreground leading-relaxed mb-10">
               <p className="text-lg">
-                {getContent("robot.whatis.desc", "Tide Turner is designed to complete FLL competition missions with precision and reliability. The robot navigates the field autonomously, using a combination of sensors and pre-programmed routines to complete as many missions as possible within the 2.5 minute time limit.")}
+                {getContent("robot.whatis.desc", "Billistic Bot is designed to complete FLL competition missions with precision and reliability. The robot navigates the field autonomously, using a combination of sensors and pre-programmed routines to complete as many missions as possible within the 2.5 minute time limit.")}
               </p>
               <p className="text-lg">
                 Our robot features a modular attachment system that allows us to quickly swap tools between missions, maximizing our score potential during competition.
@@ -222,7 +222,7 @@ export default function RobotPage() {
             </div>
             <h2 className="text-2xl font-bold mb-3">View Our Code</h2>
             <p className="text-muted-foreground max-w-2xl mx-auto mb-6">
-              Our robot code is open source. Check out how we program Billistic Beaniez Bot to complete FLL competition missions.
+              Our robot code is open source. Check out how we program Billistic Bot to complete FLL competition missions.
             </p>
             <a
               href="https://github.com/billisticbeaniez/billistic-beaniez-code"

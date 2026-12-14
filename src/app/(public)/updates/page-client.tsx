@@ -8,7 +8,7 @@ import { Calendar, ArrowUpRight, FileText } from "lucide-react";
 import { useContent } from "@/lib/use-content";
 
 interface Update {
-  id: number;
+  id: string;
   title: string;
   description: string;
   date: string;
@@ -16,12 +16,19 @@ interface Update {
   createdAt: string;
 }
 
-export default function UpdatesPage() {
+export default function UpdatesPage({
+  initialUpdates,
+}: {
+  initialUpdates?: Update[];
+}) {
   const { getContent } = useContent();
-  const [updates, setUpdates] = useState<Update[]>([]);
-  const [loading, setLoading] = useState(true);
+  // Server-rendered updates (see page.tsx) are the initial HTML crawlers read;
+  // only fall back to a client fetch when the server fetch was unavailable.
+  const [updates, setUpdates] = useState<Update[]>(() => initialUpdates ?? []);
+  const [loading, setLoading] = useState(initialUpdates === undefined);
 
   useEffect(() => {
+    if (initialUpdates !== undefined) return;
     fetch("/api/updates")
       .then((r) => r.json())
       .then((data) => {
@@ -29,7 +36,7 @@ export default function UpdatesPage() {
         setLoading(false);
       })
       .catch(() => setLoading(false));
-  }, []);
+  }, [initialUpdates]);
 
   return (
     <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-24">
